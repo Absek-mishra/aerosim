@@ -1,0 +1,675 @@
+[
+  {
+    "id": "downforce",
+    "name": "Downforce",
+    "formula": "F_d = ½ · ρ · v² · A · C_L",
+    "category": "Aerodynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "The downward force created as air flows over a car's wings, floor, and body. It presses the car onto the track, giving the tyres extra grip.",
+    "variables": [
+      { "symbol": "F_d", "name": "Downforce", "unit": "N (newton)" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Car speed (relative to the air)", "unit": "m/s" },
+      { "symbol": "A", "name": "Reference frontal area", "unit": "m²" },
+      { "symbol": "C_L", "name": "Lift coefficient (negative here, since it pushes down)", "unit": "no units — just a number" }
+    ],
+    "purpose": "Tells you how much extra downward push the aero parts add to the tyres — more downforce means the car can corner faster before the tyres lose grip.",
+    "f1_application": "At high speed, an F1 car makes several times its own weight in downforce, letting it corner far faster than tyre grip alone would allow.",
+    "used_in_simulator": true,
+    "simulator_param": "downforce",
+    "learn_more": {
+      "detailed_explanation": "Downforce happens when the air pressure above a surface (a wing, the floor, the diffuser) is lower than the pressure below it. That pressure difference pushes the surface down instead of up. Every wing, the front splitter, and the floor all add to this.",
+      "importance": "It's the biggest reason an F1 car can corner so much faster than a normal road car of similar weight — because the force grows with the square of speed, it gets stronger and stronger the faster the car goes.",
+      "derivation": "It starts from the general force equation F = ½ρv²AC. When the coefficient C is negative, the net force points down instead of up — that gives us the downforce version of the formula.",
+      "team_usage": "Teams adjust wing angles, floor shape, and diffuser geometry to balance downforce against drag for each track — trading straight-line speed for cornering grip.",
+      "advantages": "Adds a lot of cornering speed and braking stability without adding any weight to the car.",
+      "limitations": "Because it grows with speed squared, downforce is weak in slow corners like hairpins, and can suddenly drop if the airflow breaks away from a surface.",
+      "real_life_examples": "The reason an F1 car can take a fast corner so much quicker than a road car is almost entirely because of this force."
+    },
+    "references": ["FIA Technical Regulations", "NASA Glenn Research Center — Lift Equation", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "drag",
+    "name": "Aerodynamic Drag",
+    "formula": "F_D = ½ · ρ · v² · A · C_D",
+    "category": "Aerodynamics",
+    "difficulty": "Beginner",
+    "short_explanation": "The force that pushes back against a car as it moves through air. More drag means less top speed and more energy used to keep moving.",
+    "variables": [
+      { "symbol": "F_D", "name": "Drag force", "unit": "N (newton)" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Car speed (relative to the air)", "unit": "m/s" },
+      { "symbol": "A", "name": "Frontal area", "unit": "m²" },
+      { "symbol": "C_D", "name": "Drag coefficient", "unit": "no units — just a number" }
+    ],
+    "purpose": "Shows how much power is needed to push the car through the air at a given speed — this is what limits top speed on a straight.",
+    "f1_application": "On high-speed tracks like Monza, teams run less wing angle to cut drag and squeeze out extra top speed on the long straights.",
+    "used_in_simulator": true,
+    "simulator_param": "drag",
+    "learn_more": {
+      "detailed_explanation": "Drag comes from two places: pressure drag (a pressure difference between the front and back of the car — the main source at F1 speeds) and skin-friction drag (air rubbing along the car's surface).",
+      "importance": "Every bit of extra drag needs more engine power just to hold the same speed, so it directly limits top speed and burns more energy over a race.",
+      "derivation": "It has the exact same shape as the downforce formula, just measuring the force pushing backward instead of the force pushing down.",
+      "team_usage": "DRS temporarily cuts rear wing drag on straights, and teams pick 'high-downforce' or 'low-downforce' wing setups depending on the track's balance of corners and straights.",
+      "advantages": "Understanding drag lets engineers predict a car's top speed and lap time before ever building the physical part.",
+      "limitations": "The drag coefficient isn't perfectly constant in real life — it shifts slightly with the car's angle, ride height, and turbulence from nearby cars.",
+      "real_life_examples": "DRS zones on F1 straights are a direct, real-world example of deliberately reducing this force to go faster."
+    },
+    "references": ["NASA Glenn Research Center — Drag Equation", "FIA Technical Regulations", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "lift",
+    "name": "Lift (General Aerodynamic Force)",
+    "formula": "F_L = ½ · ρ · v² · A · C_L",
+    "category": "Aerodynamics",
+    "difficulty": "Beginner",
+    "short_explanation": "The general force that acts sideways to the airflow direction. On a plane it points up; on an F1 car, the wings are flipped so it points down instead, as downforce.",
+    "variables": [
+      { "symbol": "F_L", "name": "Lift force", "unit": "N (newton)" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Airflow speed", "unit": "m/s" },
+      { "symbol": "A", "name": "Wing surface area", "unit": "m²" },
+      { "symbol": "C_L", "name": "Lift coefficient", "unit": "no units — just a number" }
+    ],
+    "purpose": "Gives the basic physics behind how any wing-shaped surface makes a sideways force, before applying it to F1-specific downforce.",
+    "f1_application": "F1 front and rear wings are basically upside-down aircraft wings — built to flip the direction of this force so it pushes the car down, not up.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "Lift happens whenever a surface speeds up the air differently on its two sides, creating a pressure difference between them. Whether that force ends up pointing up (a plane) or down (a race car wing) depends only on which side is shaped to speed up the air.",
+      "importance": "It's the base equation that every wing, floor, and diffuser on the car ultimately comes from.",
+      "derivation": "It comes from adding up the pressure differences across the whole surface of a wing, simplified into one force formula with a coefficient (C_L) that's measured through testing.",
+      "team_usage": "Wind tunnels and computer simulations are used to measure C_L for every wing shape before it's ever built.",
+      "advantages": "One well-tested formula works for both aircraft design and race car design.",
+      "limitations": "The formula doesn't predict C_L on its own — that number has to come from testing, and it changes with the wing's angle.",
+      "real_life_examples": "Commercial aircraft wings use this exact formula with a positive C_L, generating lift to fly instead of downforce to grip the road."
+    },
+    "references": ["NASA Glenn Research Center — Lift Equation", "Fundamentals of Aerodynamics, J.D. Anderson"]
+  },
+  {
+    "id": "airflow",
+    "name": "Airflow (Volumetric Flow Rate)",
+    "formula": "Q = A · v",
+    "category": "Aerodynamics",
+    "difficulty": "Beginner",
+    "short_explanation": "How much air passes through a given cross-section every second — the basic building block for understanding any air channel on the car.",
+    "variables": [
+      { "symbol": "Q", "name": "Volumetric flow rate", "unit": "m³/s" },
+      { "symbol": "A", "name": "Cross-sectional area", "unit": "m²" },
+      { "symbol": "v", "name": "Flow speed", "unit": "m/s" }
+    ],
+    "purpose": "Lets engineers work out how airflow speeds up or slows down as it passes through channels that narrow or widen — like brake ducts or floor tunnels.",
+    "f1_application": "Used to size brake cooling ducts and the underfloor tunnels, so enough air reaches the radiators, brakes, and diffuser.",
+    "used_in_simulator": true,
+    "simulator_param": "airflow",
+    "learn_more": {
+      "detailed_explanation": "This just means how much air, by volume, moves past a chosen cross-section every second. It's the foundation for more advanced ideas like the continuity equation below.",
+      "importance": "Almost every cooling and airflow channel on the car starts by calculating how much air needs to move through it, then shaping a duct to deliver that.",
+      "derivation": "It follows straight from what speed means: distance travelled per second, multiplied by the area the air is moving through, gives volume per second.",
+      "team_usage": "Cooling engineers size radiator inlets with this relationship, so there's just enough airflow without adding unnecessary drag from an oversized duct.",
+      "advantages": "Very simple to apply, and it's the starting point for more advanced fluid mechanics ideas like the continuity equation.",
+      "limitations": "It assumes the airflow is smooth and even across the whole cross-section — real airflow is bumpier and less even than that.",
+      "real_life_examples": "The same equation is used to size air conditioning ducts in buildings and cooling vents in electronics."
+    },
+    "references": ["Fundamentals of Fluid Mechanics, Munson", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "ground-effect",
+    "name": "Ground Effect",
+    "formula": "F_d(GE) = ½ · ρ · v² · A · C_L(h)",
+    "category": "Aerodynamics",
+    "difficulty": "Advanced",
+    "short_explanation": "Extra downforce made when the car's floor speeds up the air squeezed underneath it, between the car and the track. The lower the ride height (h), the stronger this gets.",
+    "variables": [
+      { "symbol": "F_d(GE)", "name": "Ground-effect downforce", "unit": "N (newton)" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Car speed", "unit": "m/s" },
+      { "symbol": "A", "name": "Floor reference area", "unit": "m²" },
+      { "symbol": "C_L(h)", "name": "Lift coefficient, which changes with ride height", "unit": "no units — just a number" },
+      { "symbol": "h", "name": "Ride height (the gap between floor and ground)", "unit": "m" }
+    ],
+    "purpose": "Explains why lowering an F1 car's ride height (up to a point) massively boosts downforce, without needing bigger wings.",
+    "f1_application": "The current generation of F1 cars uses floor shapes designed specifically to squeeze extra downforce from this effect, instead of relying so heavily on wings.",
+    "used_in_simulator": true,
+    "simulator_param": "ride_height",
+    "learn_more": {
+      "detailed_explanation": "As the gap between the floor and the ground gets narrower, the air squeezed through it is forced to speed up — and faster air means lower pressure underneath the car, which means more downforce. But if the gap gets too small, the airflow can suddenly break away from the floor, and downforce can drop off fast. If that happens repeatedly, the car bounces — a problem known as 'porpoising.'",
+      "importance": "Ground effect is a much more efficient way to make downforce than wings are, because it barely adds any extra drag.",
+      "derivation": "It uses the same lift formula as before, but now the coefficient C_L changes depending on ride height, since the floor works differently as the gap narrows.",
+      "team_usage": "Teams run the ride height as low as the regulations and the bumps on track will allow, to get as much of this effect as possible — while trying not to scrape the floor on the ground.",
+      "advantages": "Makes a large amount of downforce without much drag penalty, unlike wings.",
+      "limitations": "It's very sensitive — small changes in ride height can cause big, sudden changes in downforce, and running too low can damage the floor.",
+      "real_life_examples": "Ground-effect floors first appeared on F1 cars in the late 1970s, and the same idea is used on modern Le Mans race cars today."
+    },
+    "references": ["FIA Technical Regulations 2022", "Race Car Aerodynamics, J. Katz", "University of Southampton — Ground Effect Aerodynamics research"]
+  },
+  {
+    "id": "slipstream",
+    "name": "Slipstream (Drafting)",
+    "formula": "ΔF_D ≈ −k · (1 / d)",
+    "category": "Aerodynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "The drop in drag a car gets when it follows closely behind another car, by driving inside the low-pressure pocket of air the lead car leaves behind.",
+    "variables": [
+      { "symbol": "ΔF_D", "name": "Change in drag for the following car", "unit": "N (newton)" },
+      { "symbol": "k", "name": "A constant found from testing, describing how strong the wake is", "unit": "N·m" },
+      { "symbol": "d", "name": "Distance behind the lead car", "unit": "m" }
+    ],
+    "purpose": "Models how getting closer to the car ahead reduces the drag on the following car — this is what makes overtaking on a straight possible.",
+    "f1_application": "Drivers tuck in behind a rival on a straight to gain a top-speed advantage before trying to overtake.",
+    "used_in_simulator": true,
+    "simulator_param": "slipstream_distance",
+    "learn_more": {
+      "detailed_explanation": "A moving car leaves behind a churned-up, lower-pressure trail of air. A car driving inside that trail meets less resistance itself, and so feels less drag — it's effectively getting a 'free ride' off the work the lead car already did on the air.",
+      "importance": "Slipstreaming is one of the main legal ways to overtake in racing, especially on long straights.",
+      "derivation": "This isn't derived from first principles — it's a simplified formula fitted to real measurements from wind tunnels and computer simulations of wake strength versus distance.",
+      "team_usage": "Drivers and strategists plan slipstream moves, especially in qualifying (forming a 'tow') and along the start-finish straight during a race.",
+      "advantages": "Gives a real speed advantage without changing anything on the car.",
+      "limitations": "The benefit fades quickly as the following distance grows, and being in the wake also costs the following car some of its own downforce — a trade-off called 'dirty air.'",
+      "real_life_examples": "Cyclists and long-distance runners use the exact same trick, drafting behind a leader to save energy."
+    },
+    "references": ["Race Car Aerodynamics, J. Katz", "FIA Technical Working Group Notes"]
+  },
+  {
+    "id": "dirty-air",
+    "name": "Dirty Air",
+    "formula": "C_L(follow) = C_L(clean) − Δ(d)",
+    "category": "Aerodynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "The messy, turbulent air left behind a car, which weakens the downforce of any car following through it.",
+    "variables": [
+      { "symbol": "C_L(follow)", "name": "Downforce coefficient of the following car", "unit": "no units — just a number" },
+      { "symbol": "C_L(clean)", "name": "Downforce coefficient in clean, undisturbed air", "unit": "no units — just a number" },
+      { "symbol": "Δ(d)", "name": "How much downforce is lost, depending on distance", "unit": "no units — just a number" },
+      { "symbol": "d", "name": "Distance behind the lead car", "unit": "m" }
+    ],
+    "purpose": "Explains why cars following closely lose cornering grip even while gaining a speed boost from the slipstream.",
+    "f1_application": "Dirty air used to be one of the biggest reasons overtaking was hard in F1 — the 2022 rules redesigned the cars specifically to reduce this problem.",
+    "used_in_simulator": true,
+    "simulator_param": "following_distance",
+    "learn_more": {
+      "detailed_explanation": "Wings and floors are designed to work with smooth, steady, oncoming air. When a following car gets fed churned-up air from the car ahead instead, its wings and floor can't make their full downforce — hurting cornering grip even though drag is lower.",
+      "importance": "Dirty air directly shapes race strategy and how hard it is to overtake — a car can be quicker in a straight line but still unable to follow closely through corners.",
+      "derivation": "This is modelled from computer simulation data as a downforce penalty that grows the closer a car follows, rather than solved from a clean physical formula.",
+      "team_usage": "The FIA used this kind of modelling heavily when designing the 2022 rules, aiming to make cars less affected by following closely.",
+      "advantages": "Understanding this effect helps explain and predict where overtaking will be easier or harder on different tracks.",
+      "limitations": "How strong the effect is depends heavily on the specific car, and it's hard to capture in one simple formula — real numbers come from simulation or track data.",
+      "real_life_examples": "The 2022 switch to simpler wings and ground-effect floors was specifically aimed at reducing this exact problem, to make racing closer."
+    },
+    "references": ["FIA 2022 Technical Regulations rationale documents", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "bernoulli",
+    "name": "Bernoulli's Principle",
+    "formula": "P + ½ρv² + ρgh = constant",
+    "category": "Fluid Mechanics",
+    "difficulty": "Intermediate",
+    "short_explanation": "Faster-moving air has lower pressure. This one idea is the reason curved wing and floor shapes can create force at all.",
+    "variables": [
+      { "symbol": "P", "name": "Static pressure (the everyday kind of pressure)", "unit": "Pa (pascal)" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Flow speed", "unit": "m/s" },
+      { "symbol": "g", "name": "Gravitational acceleration", "unit": "m/s²" },
+      { "symbol": "h", "name": "Height above a reference point", "unit": "m" }
+    ],
+    "purpose": "Explains the trade-off between pressure and speed that lets an asymmetric wing shape turn a speed difference into a real, usable force.",
+    "f1_application": "A wing's curved top and flatter bottom speed up the air differently on each side. Bernoulli's principle is what turns that speed difference into the pressure difference that creates downforce.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "For air flowing steadily along a path where height barely changes, the formula simplifies to P + ½ρv² = constant. In plain terms: wherever the air speeds up, its pressure must drop, and wherever it slows down, pressure rises.",
+      "importance": "This one idea underlies basically every wing and floor design used in both racing and aviation.",
+      "derivation": "It comes from energy conservation applied to a moving parcel of air — adding up its motion energy (½ρv²), pressure energy (P), and height energy (ρgh) into one constant total.",
+      "team_usage": "Engineers use Bernoulli-based reasoning as a quick sanity check before running full computer simulations on a new wing or floor shape.",
+      "advantages": "Gives a fast, intuitive way to predict how a shape change will affect pressure — without solving the full, harder equations.",
+      "limitations": "Strictly speaking it only applies to steady, smooth flow with no internal friction — real, turbulent airflow around a race car doesn't perfectly match these ideal conditions.",
+      "real_life_examples": "It's why a shower curtain gets pulled inward by fast-moving water, and it's the same idea behind how an aircraft wing makes lift."
+    },
+    "references": ["Fundamentals of Fluid Mechanics, Munson", "NASA Glenn Research Center — Bernoulli's Equation"]
+  },
+  {
+    "id": "continuity",
+    "name": "Continuity Equation",
+    "formula": "A₁v₁ = A₂v₂",
+    "category": "Fluid Mechanics",
+    "difficulty": "Intermediate",
+    "short_explanation": "Air speeds up when it's squeezed through a narrower gap, and slows down when the gap widens — because the same amount of air has to keep moving through.",
+    "variables": [
+      { "symbol": "A₁", "name": "Cross-sectional area at point 1", "unit": "m²" },
+      { "symbol": "v₁", "name": "Flow speed at point 1", "unit": "m/s" },
+      { "symbol": "A₂", "name": "Cross-sectional area at point 2", "unit": "m²" },
+      { "symbol": "v₂", "name": "Flow speed at point 2", "unit": "m/s" }
+    ],
+    "purpose": "Predicts how air speeds up as it passes through narrowing channels, like the tunnels under the floor — connecting shape directly to speed, and therefore to pressure.",
+    "f1_application": "The tunnels under the floor are deliberately shaped to narrow, forcing air to speed up. Combined with Bernoulli's principle, that faster air means lower pressure and more downforce.",
+    "used_in_simulator": true,
+    "simulator_param": "floor_tunnel_width",
+    "learn_more": {
+      "detailed_explanation": "Air can't be created or destroyed as it flows through a channel — so the same amount that goes in one end has to come out the other end each second. If the channel narrows, the only way to keep that amount steady is for the air to move faster.",
+      "importance": "This pairs directly with Bernoulli's principle — one tells you how speed changes with shape, the other tells you what that speed change does to pressure.",
+      "derivation": "It comes from the simple fact that mass can't appear or disappear — the flow rate (area × speed) has to stay the same at every point along the channel, as long as the air isn't being squeezed into a smaller volume overall.",
+      "team_usage": "Floor and diffuser designers use this relationship to control exactly where and how much the airflow speeds up under the car.",
+      "advantages": "Gives a simple, reliable link between a channel's shape and how fast air moves through it — a good starting point for any duct or tunnel design.",
+      "limitations": "It assumes air isn't leaking out the sides — real floor tunnels aren't perfectly sealed, so some air escapes and the real numbers are slightly off.",
+      "real_life_examples": "Squeezing a garden hose nozzle to make the water jet faster uses exactly this idea."
+    },
+    "references": ["Fundamentals of Fluid Mechanics, Munson", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "reynolds-number",
+    "name": "Reynolds Number",
+    "formula": "Re = (ρ · v · L) / μ",
+    "category": "Fluid Mechanics",
+    "difficulty": "Advanced",
+    "short_explanation": "A number with no units that predicts whether airflow will be smooth or chaotic — used mainly to make sure wind tunnel tests behave like the real, full-size car.",
+    "variables": [
+      { "symbol": "Re", "name": "Reynolds number", "unit": "no units — just a number" },
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "v", "name": "Flow speed", "unit": "m/s" },
+      { "symbol": "L", "name": "A characteristic length of the object (like a wing's chord)", "unit": "m" },
+      { "symbol": "μ", "name": "How 'thick' or sticky the air behaves (its viscosity)", "unit": "Pa·s" }
+    ],
+    "purpose": "Helps predict where smooth airflow will turn chaotic over a surface, which matters both for drag and for making sure a scaled-down wind tunnel model behaves like the real car.",
+    "f1_application": "Used to scale results from smaller wind tunnel models (often around half-size) back up to full-size car predictions — matching this number is what keeps the airflow behaviour comparable.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "At a low Reynolds number, air moves in smooth, orderly layers (this is called laminar flow). At a high Reynolds number, small disturbances grow into chaotic swirls (turbulent flow). F1 cars operate in the high, turbulent range.",
+      "importance": "Without matching this number, a scaled-down wind tunnel model would show different airflow behaviour than the real, full-size car — so it's essential for the testing to actually mean something.",
+      "derivation": "It comes from comparing two competing effects in moving air: the tendency of air to keep moving on its own (ρv²) versus the internal friction that resists that motion (μv/L). Roughly speaking, it's the ratio of those two.",
+      "team_usage": "Wind tunnel engineers increase air pressure or model speed to make up for a smaller model, keeping this number close to what the full-size car would experience on track.",
+      "advantages": "Lets engineers meaningfully compare tests done at different scales or speeds to real-world conditions.",
+      "limitations": "Perfectly matching this number in a scaled-down wind tunnel is genuinely difficult, so small differences between the model and the real car always creep in.",
+      "real_life_examples": "The same number is used to decide whether water flowing through a pipe will be smooth or turbulent in civil engineering."
+    },
+    "references": ["Fundamentals of Fluid Mechanics, Munson", "NASA Glenn Research Center — Reynolds Number"]
+  },
+  {
+    "id": "pressure-distribution",
+    "name": "Pressure Distribution",
+    "formula": "C_p = (P − P∞) / (½ρv∞²)",
+    "category": "Fluid Mechanics",
+    "difficulty": "Advanced",
+    "short_explanation": "A map of how pressure changes across every point on a surface, like a wing or floor — written as a plain number so it can be compared fairly across different speeds and conditions.",
+    "variables": [
+      { "symbol": "C_p", "name": "Pressure coefficient at one point", "unit": "no units — just a number" },
+      { "symbol": "P", "name": "Pressure at that specific point", "unit": "Pa (pascal)" },
+      { "symbol": "P∞", "name": "Pressure of the undisturbed air, far from the car", "unit": "Pa (pascal)" },
+      { "symbol": "ρ", "name": "Air density (undisturbed)", "unit": "kg/m³" },
+      { "symbol": "v∞", "name": "Speed of the undisturbed air, far from the car", "unit": "m/s" }
+    ],
+    "purpose": "Lets engineers see and compare exactly where on a wing or floor the most force is being made, no matter what test speed was used.",
+    "f1_application": "Colourful pressure-map plots from computer simulations are something F1 aerodynamicists look at every day to see how a new floor or wing design performs across its whole surface.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "Instead of one single total-force number, a pressure map shows this coefficient at many points across a surface — revealing exactly where downforce is being made (or lost) most strongly.",
+      "importance": "A single total-force number hides a lot of detail. A pressure map shows an engineer precisely which part of a component to redesign to gain more performance.",
+      "derivation": "It's found by comparing the pressure at one point to the pressure of the undisturbed air far away, then dividing by a reference value (the 'dynamic pressure' of that same undisturbed air) so the result comes out as a plain, comparable number instead of one tied to a specific speed.",
+      "team_usage": "Simulation engineers make full-surface pressure maps for every new part to spot low-pressure 'hot spots' that generate the most downforce, and to catch places where the airflow might be breaking away unexpectedly.",
+      "advantages": "Shows detailed, exact-location airflow behaviour that a single total-force number simply can't.",
+      "limitations": "Getting this data requires detailed computer simulation or wind-tunnel pressure sensors — it can't be worked out with simple hand calculations.",
+      "real_life_examples": "Weather maps showing pressure contours across a region use exactly the same idea of visualising how pressure changes across space."
+    },
+    "references": ["Fundamentals of Aerodynamics, J.D. Anderson", "Race Car Aerodynamics, J. Katz"]
+  },
+  {
+    "id": "center-of-pressure",
+    "name": "Center of Pressure",
+    "formula": "x_cp = (∫ x·P(x) dx) / (∫ P(x) dx)",
+    "category": "Vehicle Dynamics",
+    "difficulty": "Advanced",
+    "short_explanation": "The single point along the car's length where all the aerodynamic force can be thought of as acting from one spot — a big factor in how balanced the car feels front-to-rear.",
+    "variables": [
+      { "symbol": "x_cp", "name": "Center of pressure location", "unit": "m (measured from a reference point)" },
+      { "symbol": "x", "name": "Position along the car's length", "unit": "m" },
+      { "symbol": "P(x)", "name": "Pressure at each position along the car", "unit": "Pa (pascal)" }
+    ],
+    "purpose": "Shows how the car's aerodynamic force is split between front and rear — whether the front or the rear is making proportionally more downforce.",
+    "f1_application": "Engineers adjust front and rear wing angles to move this point to the ideal spot for each track, directly affecting how much the car wants to understeer or oversteer in fast corners.",
+    "used_in_simulator": true,
+    "simulator_param": "aero_balance",
+    "learn_more": {
+      "detailed_explanation": "Think of it as the aerodynamic version of a center of gravity — instead of averaging where the car's weight sits, this averages where its aerodynamic force sits across the whole car, boiling it down to one representative point.",
+      "importance": "If this point sits too far forward or too far back compared to the car's center of gravity, the car becomes unbalanced — especially at high speed, where the aerodynamic forces are strongest.",
+      "derivation": "It's found by weighting each point's position by how much pressure is acting there, then averaging across the whole car — the same idea as finding a center of mass, but using pressure instead of weight.",
+      "team_usage": "Balancing front and rear downforce (called 'aero balance') is one of the main setup choices teams make between practice sessions, to match what the driver wants and the type of corners on that track.",
+      "advantages": "Gives one simple, comparable number to describe the car's overall aero balance, instead of needing to study a whole pressure map every time.",
+      "limitations": "This point isn't fixed — it shifts with ride height, the car's angle, and speed, so it's really a moving target rather than one constant spot.",
+      "real_life_examples": "Aircraft designers place this point relative to the plane's center of gravity for the exact same reason — to keep the aircraft stable and controllable."
+    },
+    "references": ["Race Car Aerodynamics, J. Katz", "FIA Technical Regulations"]
+  },
+  {
+    "id": "center-of-gravity",
+    "name": "Center of Gravity",
+    "formula": "x_cg = (Σ mᵢxᵢ) / (Σ mᵢ)",
+    "category": "Vehicle Dynamics",
+    "difficulty": "Beginner",
+    "short_explanation": "The single average point where all of the car's weight can be thought of as concentrated — the starting point for understanding weight transfer and handling balance.",
+    "variables": [
+      { "symbol": "x_cg", "name": "Center of gravity position", "unit": "m (measured from a reference point)" },
+      { "symbol": "mᵢ", "name": "Mass of each individual part", "unit": "kg" },
+      { "symbol": "xᵢ", "name": "Position of each part", "unit": "m" }
+    ],
+    "purpose": "Sets the reference point used to work out weight transfer, rollover risk, and how balanced the car feels overall.",
+    "f1_application": "Rules set a minimum car weight, and teams try to keep this point low by placing the heavy engine and battery low down and centrally in the car.",
+    "used_in_simulator": true,
+    "simulator_param": "center_of_gravity_height",
+    "learn_more": {
+      "detailed_explanation": "Every part of the car — engine, driver, fuel, battery, chassis — adds its own weight at its own location. This point is the weighted average of all of those, combined into one.",
+      "importance": "A lower, more central point like this cuts down weight transfer during braking, accelerating, and cornering — which keeps grip more consistent and lowers rollover risk.",
+      "derivation": "It comes straight from the definition of a weighted average, applied to mass and position instead of any other quantity.",
+      "team_usage": "Chassis designers put the fuel tank, battery, and engine as low and central as the rules allow, specifically to lower this point.",
+      "advantages": "Easy to calculate once you know each part's weight and position, and it has a direct, predictable effect on handling.",
+      "limitations": "As fuel burns off during a race, this point keeps shifting slightly — engineers have to account for that.",
+      "real_life_examples": "A sports car feeling more stable through corners than a tall SUV of similar weight comes down almost entirely to this point being lower."
+    },
+    "references": ["Fundamentals of Vehicle Dynamics, T. Gillespie", "FIA Technical Regulations"]
+  },
+  {
+    "id": "weight-transfer",
+    "name": "Weight Transfer",
+    "formula": "ΔW = (m · a · h) / L",
+    "category": "Vehicle Dynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "How much load shifts between the front and rear (or left and right) tyres during acceleration, braking, or cornering — directly changing how much grip each tyre has.",
+    "variables": [
+      { "symbol": "ΔW", "name": "Weight transferred", "unit": "N (newton)" },
+      { "symbol": "m", "name": "Total car mass", "unit": "kg" },
+      { "symbol": "a", "name": "Acceleration (forward/backward or sideways)", "unit": "m/s²" },
+      { "symbol": "h", "name": "Center of gravity height", "unit": "m" },
+      { "symbol": "L", "name": "Wheelbase (or track width, for sideways transfer)", "unit": "m" }
+    ],
+    "purpose": "Predicts how much extra (or less) load each tyre feels during acceleration, braking, and cornering — key to suspension setup and understanding grip limits.",
+    "f1_application": "Under hard braking, weight transfer to the front tyres can add over 1000 kg of extra load — which is why front brakes and tyres have to handle much more force than the rears.",
+    "used_in_simulator": true,
+    "simulator_param": "weight_transfer",
+    "learn_more": {
+      "detailed_explanation": "When a car accelerates, brakes, or turns, its own inertia shifts load away from the direction of the force — braking shifts weight forward, accelerating shifts it backward, and cornering shifts it to the outside tyres.",
+      "importance": "Weight transfer changes how much grip each tyre has, moment to moment — it's central to both suspension setup and understanding how tyres wear.",
+      "derivation": "It comes from balancing turning forces: the sideways or forward push caused by acceleration, acting through the height of the center of gravity, is balanced by a change in how much load presses down on each end of the car.",
+      "team_usage": "Suspension engineers use this to set spring stiffness and brake balance front-to-rear.",
+      "advantages": "Gives a quick way to estimate load changes without needing a full, complex simulation of the whole car.",
+      "limitations": "This simplified formula treats the car as one rigid block and ignores some suspension geometry effects that real setups also have to account for.",
+      "real_life_examples": "The 'nose dive' you see when any car brakes hard, or the way a car leans in a fast corner, are everyday, visible examples of this."
+    },
+    "references": ["Fundamentals of Vehicle Dynamics, T. Gillespie", "Race Car Vehicle Dynamics, Milliken & Milliken"]
+  },
+  {
+    "id": "vehicle-stability",
+    "name": "Vehicle Stability",
+    "formula": "Static Margin = (x_cp − x_cg) / L",
+    "category": "Vehicle Dynamics",
+    "difficulty": "Advanced",
+    "short_explanation": "A stability score based on where the car's aerodynamic center sits compared to where its weight is centered — this decides whether the car naturally settles back down after a bump, or gets worse.",
+    "variables": [
+      { "symbol": "Static Margin", "name": "Stability score", "unit": "no units — often shown as % of wheelbase" },
+      { "symbol": "x_cp", "name": "Center of pressure position", "unit": "m" },
+      { "symbol": "x_cg", "name": "Center of gravity position", "unit": "m" },
+      { "symbol": "L", "name": "Wheelbase length", "unit": "m" }
+    ],
+    "purpose": "Predicts whether a small disturbance — a gust of wind, a bump — will naturally fix itself, or grow into instability at high speed.",
+    "f1_application": "Teams make sure the aerodynamic center of the car sits behind the center of gravity by a safe margin, so the car stays stable under braking and at high straight-line speed.",
+    "used_in_simulator": true,
+    "simulator_param": "stability_margin",
+    "learn_more": {
+      "detailed_explanation": "If the aerodynamic center sits ahead of the center of gravity, a small sideways wobble tends to get worse on its own — like throwing an arrow backwards. If it sits far enough behind, small wobbles naturally die down instead — like a properly balanced arrow.",
+      "importance": "This directly decides whether a driver can confidently brake late and drive flat-out on a straight without the car feeling twitchy or unpredictable.",
+      "derivation": "It's just the gap between the two center points, divided by the wheelbase — turning it into a plain number that can be compared across different car sizes.",
+      "team_usage": "Aerodynamicists and vehicle engineers work together to keep this score in a safe range across the whole speed range, especially through fast direction changes.",
+      "advantages": "Gives one simple, readable number that predicts whether a car will tend toward stability or instability.",
+      "limitations": "Both center points shift with speed, ride height, and fuel load — so this score isn't actually constant throughout a lap.",
+      "real_life_examples": "The feathers on the tail of an arrow exist for exactly this reason — to shift its aerodynamic center behind its weight center, for the same stability effect."
+    },
+    "references": ["Race Car Vehicle Dynamics, Milliken & Milliken", "Fundamentals of Aerodynamics, J.D. Anderson"]
+  },
+  {
+    "id": "newtons-laws",
+    "name": "Newton's Laws of Motion",
+    "formula": "F = m · a",
+    "category": "Physics",
+    "difficulty": "Beginner",
+    "short_explanation": "The three basic laws describing how forces make things speed up, slow down, or push back — the foundation for understanding all of a car's motion.",
+    "variables": [
+      { "symbol": "F", "name": "Net force applied", "unit": "N (newton)" },
+      { "symbol": "m", "name": "Mass of the object", "unit": "kg" },
+      { "symbol": "a", "name": "Resulting acceleration", "unit": "m/s²" }
+    ],
+    "purpose": "Gives the basic relationship between force, mass, and acceleration that's used to analyse every part of car performance — braking, cornering, and straight-line speed.",
+    "f1_application": "An F1 car's braking force, tyre grip limits, and how fast it accelerates out of a corner are all direct applications of the second law linking force to mass and acceleration.",
+    "used_in_simulator": true,
+    "simulator_param": "acceleration",
+    "learn_more": {
+      "detailed_explanation": "The first law says an object stays still or keeps moving in a straight line unless a force acts on it. The second law (F = ma) says a force causes acceleration in proportion to itself, and in inverse proportion to the object's mass. The third law says every action force has an equal and opposite reaction force.",
+      "importance": "These three laws are the foundation of everything to do with how cars move — without them, nothing about braking distances, cornering grip, or acceleration could be worked out.",
+      "derivation": "These aren't derived from something deeper — they're basic physical laws discovered through observation and experiment by Isaac Newton.",
+      "team_usage": "Every piece of software that predicts car performance — lap time simulators, tyre models, all of it — is built on the second law.",
+      "advantages": "Extremely general — the same laws apply to braking, cornering, acceleration, and even crash structure design.",
+      "limitations": "Classical physics like this breaks down at speeds close to the speed of light or at the scale of atoms — completely irrelevant for race cars, but worth knowing as a limit of the laws themselves.",
+      "real_life_examples": "The third law's reaction force is literally why tyres can push a car forward at all — the tyre pushes backward on the road, and the road pushes the car forward in return."
+    },
+    "references": ["Principia Mathematica, I. Newton", "University Physics, Young & Freedman"]
+  },
+  {
+    "id": "momentum",
+    "name": "Momentum",
+    "formula": "p = m · v",
+    "category": "Physics",
+    "difficulty": "Beginner",
+    "short_explanation": "How much 'motion' an object has, combining its mass and speed — key to understanding collisions, braking, and why heavier or faster cars are harder to stop or steer.",
+    "variables": [
+      { "symbol": "p", "name": "Momentum", "unit": "kg·m/s" },
+      { "symbol": "m", "name": "Mass of the object", "unit": "kg" },
+      { "symbol": "v", "name": "Speed of the object", "unit": "m/s" }
+    ],
+    "purpose": "Used to work out how much force and time is needed to change a car's speed or direction, and to understand how hard an impact is in a crash.",
+    "f1_application": "Crash structures (the nose and side impact panels) are designed to safely soak up a car's momentum over the shortest, most controlled distance possible during an impact.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "Momentum combines how heavy an object is with how fast it's moving, into a single measure of how hard it is to stop or redirect. In a closed system, total momentum always stays the same — including during a collision.",
+      "importance": "Understanding this idea is essential for crash safety design and for figuring out how braking forces change a car's speed over time.",
+      "derivation": "It's simply mass multiplied by velocity — this follows directly from rewriting Newton's second law as 'force equals the rate at which momentum changes.'",
+      "team_usage": "F1 crash structures are designed and crash-tested specifically around safely absorbing this quantity in an impact.",
+      "advantages": "Lets engineers analyse a collision without needing to know the exact forces involved at every instant.",
+      "limitations": "This simple formula works fine at F1 speeds, but would need adjusting near the speed of light — not relevant to racing, but a known limit of the formula.",
+      "real_life_examples": "A heavy truck moving slowly can have the same momentum as a small car moving much faster — showing the trade-off between mass and speed."
+    },
+    "references": ["University Physics, Young & Freedman", "FIA Crash Test Regulations"]
+  },
+  {
+    "id": "energy",
+    "name": "Kinetic & Potential Energy",
+    "formula": "KE = ½mv²  ,  PE = mgh",
+    "category": "Physics",
+    "difficulty": "Beginner",
+    "short_explanation": "Kinetic energy is the energy of motion; potential energy is stored energy from height. Together they explain how braking turns motion into heat, and how hills trade speed for height.",
+    "variables": [
+      { "symbol": "KE", "name": "Kinetic energy", "unit": "J (joule)" },
+      { "symbol": "PE", "name": "Potential energy", "unit": "J (joule)" },
+      { "symbol": "m", "name": "Mass", "unit": "kg" },
+      { "symbol": "v", "name": "Speed", "unit": "m/s" },
+      { "symbol": "g", "name": "Gravitational acceleration", "unit": "m/s²" },
+      { "symbol": "h", "name": "Height above a reference point", "unit": "m" }
+    ],
+    "purpose": "Explains how a car's brakes have to turn kinetic energy into heat to slow down, and how going uphill or downhill on a track trades speed for height.",
+    "f1_application": "F1 brakes turn a huge amount of kinetic energy into heat in a fraction of a second when slowing from over 300 km/h — and the MGU-K hybrid system captures some of that energy electrically instead of wasting it all as heat.",
+    "used_in_simulator": true,
+    "simulator_param": "braking_energy",
+    "learn_more": {
+      "detailed_explanation": "Kinetic energy grows with the square of speed, so a small speed increase needs a disproportionately bigger braking effort to undo. Potential energy just depends on height above a reference point — going uphill trades kinetic energy for potential energy, and going downhill does the reverse.",
+      "importance": "Braking systems, tyre heat, and the hybrid energy recovery system in F1 all revolve around managing this conversion of kinetic energy into other forms.",
+      "derivation": "Kinetic energy comes from adding up the work needed to speed a mass up from rest to speed v. Potential energy comes from the work needed to lift a mass against gravity by a height h.",
+      "team_usage": "The MGU-K captures braking kinetic energy as electricity instead of wasting it all as brake heat, storing it for later use during acceleration.",
+      "advantages": "Gives a simple way to estimate braking heat and how much a track's hills affect speed, using just mass, speed, and height.",
+      "limitations": "These simplified formulas don't account for energy lost to tyre flex, air drag doing work, or heat losses during real braking.",
+      "real_life_examples": "Regenerative braking in modern electric and hybrid road cars uses the exact same idea as an F1 MGU-K — turning motion back into stored energy."
+    },
+    "references": ["University Physics, Young & Freedman", "FIA Power Unit Technical Regulations"]
+  },
+  {
+    "id": "force",
+    "name": "Force",
+    "formula": "F = m · a",
+    "category": "Physics",
+    "difficulty": "Beginner",
+    "short_explanation": "A push or pull on an object that can speed it up, slow it down, or change its direction — the basic quantity behind every aerodynamic and mechanical effect on the car.",
+    "variables": [
+      { "symbol": "F", "name": "Force", "unit": "N (newton)" },
+      { "symbol": "m", "name": "Mass", "unit": "kg" },
+      { "symbol": "a", "name": "Acceleration", "unit": "m/s²" }
+    ],
+    "purpose": "The basic building block used to describe downforce, drag, tyre grip, and every other push or pull acting on the car.",
+    "f1_application": "Every quantity discussed on this page — downforce, drag, weight transfer, cornering grip — is ultimately just a force, measured in newtons.",
+    "used_in_simulator": true,
+    "simulator_param": "force",
+    "learn_more": {
+      "detailed_explanation": "Force is defined by Newton's second law as mass multiplied by the acceleration it produces. When several forces act on something at once — like downforce, drag, and tyre grip all acting on a car mid-corner — they combine as vectors, meaning both size and direction matter.",
+      "importance": "Force is the single most fundamental quantity for explaining why a car moves, stops, or turns the way it does — almost every other formula on this page boils down to a force calculation eventually.",
+      "derivation": "It's defined directly by Newton's second law, F = ma — a rule discovered through observation, not derived from something even more basic.",
+      "team_usage": "Every sensor and simulation tool used by an F1 team is, in the end, measuring or predicting some kind of force on the car.",
+      "advantages": "A universal idea that ties together aerodynamics, mechanics, and structural design under one framework.",
+      "limitations": "Force alone doesn't tell you direction unless it's treated as a vector, and real forces on a car (grip, aero) are often non-linear and change with speed.",
+      "real_life_examples": "The push you feel into your seat during hard acceleration is exactly this — the everyday feeling of experiencing a net force."
+    },
+    "references": ["University Physics, Young & Freedman", "Principia Mathematica, I. Newton"]
+  },
+  {
+    "id": "pressure",
+    "name": "Pressure",
+    "formula": "P = F / A",
+    "category": "Physics",
+    "difficulty": "Beginner",
+    "short_explanation": "How much force is spread over a given area — the basic quantity behind tyre contact patch load, aerodynamic surfaces, and how brakes work.",
+    "variables": [
+      { "symbol": "P", "name": "Pressure", "unit": "Pa (pascal)" },
+      { "symbol": "F", "name": "Force applied", "unit": "N (newton)" },
+      { "symbol": "A", "name": "Area the force acts over", "unit": "m²" }
+    ],
+    "purpose": "Explains how the same amount of force can have very different effects depending on how spread out or concentrated it is — key to tyre contact patches, wing surfaces, and brake calipers.",
+    "f1_application": "How this pressure is spread across a tyre's contact patch (the small area of rubber actually touching the track) directly affects tyre wear and cornering grip.",
+    "used_in_simulator": true,
+    "simulator_param": "tyre_contact_pressure",
+    "learn_more": {
+      "detailed_explanation": "Pressure describes how intense a force is: the same total force spread over a bigger area means less pressure at each point, while squeezing it onto a smaller area means more pressure there. This applies just as much to tyre contact patches and brake pistons as it does to wing surfaces.",
+      "importance": "Nearly every aerodynamic force calculation on this page — downforce, drag, lift — is really just pressure differences added up over a surface area.",
+      "derivation": "It's defined directly as force divided by the area it's spread over — a basic definition used the same way in mechanics and fluid mechanics.",
+      "team_usage": "Tyre engineers track how pressure is spread across the contact patch to keep tyre wear even and get the most usable grip across a stint.",
+      "advantages": "A simple, universal relationship that applies to solids, liquids, and gases alike.",
+      "limitations": "Real contact patch pressure isn't spread evenly across the tyre — it varies with load, camber angle, and how the tyre is built, which needs more detailed models to predict precisely.",
+      "real_life_examples": "A drawing pin concentrates force onto a tiny point so it can pierce a surface — exactly the same principle behind tyre contact patch behaviour."
+    },
+    "references": ["University Physics, Young & Freedman", "Fundamentals of Fluid Mechanics, Munson"]
+  },
+  {
+    "id": "trigonometry",
+    "name": "Trigonometry (Wing Angle Analysis)",
+    "formula": "sin(θ) = opposite / hypotenuse",
+    "category": "Mathematics",
+    "difficulty": "Beginner",
+    "short_explanation": "The math of angles and triangles, used to break a wing's tilt into the up-down and forward-back force components that matter for downforce and drag.",
+    "variables": [
+      { "symbol": "θ", "name": "Angle of attack (the wing's tilt)", "unit": "degrees (°) or radians (rad)" },
+      { "symbol": "opposite", "name": "Side opposite the angle in a right triangle", "unit": "m (depends on context)" },
+      { "symbol": "hypotenuse", "name": "The longest side of the right triangle", "unit": "m (depends on context)" }
+    ],
+    "purpose": "Gives the math tools to break a wing's angle into the vertical and horizontal force pieces that determine downforce and drag.",
+    "f1_application": "Front and rear wing angle, measured in degrees, is one of the main setup changes engineers make — and trigonometry is what connects that angle to its actual aerodynamic effect.",
+    "used_in_simulator": true,
+    "simulator_param": "wing_angle",
+    "learn_more": {
+      "detailed_explanation": "Trig functions (sine, cosine, tangent) link the angles of a right triangle to the ratios of its sides. Wing angle can be analysed the same way, splitting the total force it creates into vertical and horizontal pieces.",
+      "importance": "Wing angle is one of the most frequently changed setup settings in F1, and trigonometry is the tool that links that angle to what it actually does aerodynamically.",
+      "derivation": "Trig ratios come straight from the geometric relationships between the sides and angles of a right triangle, from basic geometry.",
+      "team_usage": "Engineers use these relationships when converting between a wing angle setting and the resulting force it produces during setup calculations.",
+      "advantages": "Simple, well-understood math tools that work for any angled surface on the car.",
+      "limitations": "Basic trigonometry alone can't capture how airflow starts to break away unpredictably at very steep angles — that needs real aerodynamic testing or simulation as well.",
+      "real_life_examples": "Adjusting an aircraft's flaps, or the angle of a sailboat's sail, uses the exact same angle-to-force reasoning."
+    },
+    "references": ["Elementary Trigonometry textbooks", "Fundamentals of Aerodynamics, J.D. Anderson"]
+  },
+  {
+    "id": "basic-calculus",
+    "name": "Basic Calculus (Rates of Change)",
+    "formula": "v = dx/dt  ,  a = dv/dt",
+    "category": "Mathematics",
+    "difficulty": "Advanced",
+    "short_explanation": "The math of continuous change — velocity is defined as how fast position changes, and acceleration as how fast velocity changes. Deeper simulator use is planned for Version 2.",
+    "variables": [
+      { "symbol": "v", "name": "Velocity", "unit": "m/s" },
+      { "symbol": "x", "name": "Position", "unit": "m" },
+      { "symbol": "t", "name": "Time", "unit": "s (seconds)" },
+      { "symbol": "a", "name": "Acceleration", "unit": "m/s²" }
+    ],
+    "purpose": "Gives the formal definitions of velocity and acceleration as rates of change, which underlie every motion calculation in the simulator.",
+    "f1_application": "Lap time simulation software uses calculus-based motion formulas to predict a car's speed at every single point around a track, given the forces acting on it.",
+    "used_in_simulator": false,
+    "simulator_param": null,
+    "learn_more": {
+      "detailed_explanation": "Calculus makes precise the idea of a 'rate of change' at a single instant. Velocity is how position is changing right now, and acceleration is how velocity is changing right now — both are what mathematicians call derivatives.",
+      "importance": "Any advanced vehicle simulation ultimately relies on this to treat position, velocity, and acceleration as continuously changing, rather than fixed, unchanging values.",
+      "derivation": "A derivative is defined as looking at the average rate of change over a tiny, tiny time gap and seeing what it approaches — this idea was worked out independently by Newton and Leibniz in the 1600s.",
+      "team_usage": "Lap simulation tools add up (integrate) acceleration over time to continuously predict speed and position around a virtual lap.",
+      "advantages": "Lets you precisely model quantities that are continuously changing, instead of relying on rough average values.",
+      "limitations": "Needs more math background than the algebra-only formulas elsewhere on this page — a simplified, guided version is planned for a future update to the simulator.",
+      "real_life_examples": "A car's speedometer showing how fast the odometer reading is changing is calculus in everyday use — speed really is the rate of change of distance."
+    },
+    "references": ["Calculus, J. Stewart", "University Physics, Young & Freedman"]
+  },
+  {
+    "id": "vector-components",
+    "name": "Vector Components",
+    "formula": "F_x = F·cos(θ)  ,  F_y = F·sin(θ)",
+    "category": "Mathematics",
+    "difficulty": "Intermediate",
+    "short_explanation": "The trick of splitting one angled force or speed into separate up-down and forward-back pieces, to make it easier to analyse.",
+    "variables": [
+      { "symbol": "F_x", "name": "Horizontal piece of the force", "unit": "N (newton)" },
+      { "symbol": "F_y", "name": "Vertical piece of the force", "unit": "N (newton)" },
+      { "symbol": "F", "name": "Total force size", "unit": "N (newton)" },
+      { "symbol": "θ", "name": "Angle of the force from horizontal", "unit": "degrees (°) or radians (rad)" }
+    ],
+    "purpose": "Lets a single angled force — like the aerodynamic force on a tilted wing — be split into a downforce piece and a drag piece, so each can be studied separately.",
+    "f1_application": "The total aerodynamic force on an angled wing element is split into a vertical (downforce) piece and a horizontal (drag) piece using this same idea.",
+    "used_in_simulator": true,
+    "simulator_param": "vector_resolution",
+    "learn_more": {
+      "detailed_explanation": "Any force acting at an angle can be represented as two perpendicular pieces (usually horizontal and vertical) that, added together, have the exact same effect as the original. This matters whenever a force doesn't act purely straight up or purely straight forward.",
+      "importance": "Wing forces almost never point in one pure direction — splitting them like this is what lets engineers separately measure the useful downforce piece and the costly drag piece from the same total force.",
+      "derivation": "It comes straight from basic trigonometry applied to the right triangle formed by the force and its horizontal and vertical shadows.",
+      "team_usage": "Wind tunnel and simulation results are usually reported as separate downforce and drag numbers — which are really just the two pieces of one total aerodynamic force.",
+      "advantages": "Makes analysing angled forces simpler by letting each direction be studied on its own.",
+      "limitations": "You need to know both the size and the exact angle of the original force accurately — small errors in the angle carry through into both pieces.",
+      "real_life_examples": "Splitting the force of a ramp pushing a rolling ball into horizontal and vertical pieces is a classic introductory physics example of this same trick."
+    },
+    "references": ["Elementary Trigonometry textbooks", "Fundamentals of Aerodynamics, J.D. Anderson"]
+  },
+  {
+    "id": "coordinate-geometry",
+    "name": "Coordinate Geometry",
+    "formula": "d = √[(x₂−x₁)² + (y₂−y₁)²]",
+    "category": "Mathematics",
+    "difficulty": "Beginner",
+    "short_explanation": "Describes positions and distances with number coordinates, used to define a car's position on track, corner shape, and racing line calculations.",
+    "variables": [
+      { "symbol": "d", "name": "Distance between two points", "unit": "m" },
+      { "symbol": "x₁, y₁", "name": "Coordinates of the first point", "unit": "m" },
+      { "symbol": "x₂, y₂", "name": "Coordinates of the second point", "unit": "m" }
+    ],
+    "purpose": "Gives the math foundation for describing a car's exact position on track, plotting racing lines, and calculating corner shapes for lap simulation.",
+    "f1_application": "Telemetry systems and lap simulation software represent a car's exact track position using coordinates, and finding the optimal racing line is really just a coordinate geometry problem.",
+    "used_in_simulator": true,
+    "simulator_param": "track_coordinates",
+    "learn_more": {
+      "detailed_explanation": "Coordinate geometry represents every point in space with number coordinates, letting distances, angles, and curves be calculated with formulas instead of physically measuring them.",
+      "importance": "Every digital track map, GPS telemetry trace, and racing-line tool in modern motorsport relies on representing the track and car position this way.",
+      "derivation": "The distance formula comes straight from the Pythagorean theorem, treating the horizontal and vertical gaps between two points as the two shorter sides of a right triangle.",
+      "team_usage": "Race engineers overlay GPS coordinate data from a car's telemetry onto track maps to compare racing lines, braking points, and corner entry between different drivers.",
+      "advantages": "Allows precise, computer-based analysis of track position and racing lines that would be far too impractical to measure by hand.",
+      "limitations": "Basic 2D coordinate geometry ignores changes in track height or banking (camber) — a full 3D version is needed for that level of accuracy.",
+      "real_life_examples": "GPS navigation in everyday cars and phones uses exactly this same coordinate-distance math to work out routes and distances."
+    },
+    "references": ["Elementary Coordinate Geometry textbooks", "FIA GPS Telemetry Standards"]
+  }
+]

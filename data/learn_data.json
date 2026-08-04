@@ -1,0 +1,398 @@
+[
+  {
+    "id": "what-is-aerodynamics",
+    "name": "What is Aerodynamics?",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Aerodynamics is the study of how air moves around objects, and how that moving air pushes and pulls on them. For an F1 car, it's an invisible force that can matter as much as the engine.",
+    "icon": "wind",
+    "related_formula_id": null,
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Aerodynamics is about how air and a moving object affect each other. As a car moves forward, it pushes through air, and the shape of every surface — wings, floor, bodywork — changes how that air behaves, creating forces that can either help or hurt performance.",
+      "f1_application": "Every visible surface on an F1 car, from the front wing to the rear diffuser, is shaped specifically to control airflow and create useful aerodynamic forces.",
+      "why_important": "At racing speeds, aerodynamic forces can be several times bigger than the car's own weight, making aerodynamics one of the biggest performance factors in the sport.",
+      "advantages": "Understanding aerodynamics lets engineers add grip and stability without adding weight.",
+      "disadvantages": "Aerodynamic parts are very sensitive to small changes in angle, height, and nearby airflow, which makes them tricky to get exactly right.",
+      "interesting_facts": "F1 teams spend hundreds of hours in wind tunnels and computer simulations refining shapes that change by only a few millimetres."
+    }
+  },
+  {
+    "id": "why-aerodynamics-important",
+    "name": "Why is Aerodynamics Important?",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Aerodynamics decides how much grip, stability, and speed a car has beyond what its tyres and engine alone can give. It's often the single biggest performance difference between F1 cars.",
+    "icon": "wind",
+    "related_formula_id": null,
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Two cars with identical engines and tyres can lap at very different speeds purely because of aerodynamic differences — one might make far more downforce for cornering, or far less drag for top speed.",
+      "f1_application": "Aerodynamic development is one of the biggest areas F1 teams invest in, often worth multiple seconds of lap time across a season.",
+      "why_important": "Because aerodynamic forces grow with the square of speed, they matter more and more the faster a car goes — which is why aero is especially decisive in high-speed corners.",
+      "advantages": "Good aerodynamics improves cornering speed, braking stability, and straight-line efficiency all at once, when balanced well.",
+      "disadvantages": "Chasing aerodynamic performance can be very expensive and time-consuming, needing wind tunnels, computer power, and constant redesign.",
+      "interesting_facts": "The difference between a well-tuned and a poorly-tuned aero package can be worth more lap time than a full engine upgrade."
+    }
+  },
+  {
+    "id": "airflow",
+    "name": "Airflow",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Airflow describes how air moves around and through the car. Its speed, direction, and smoothness decide how much force every aerodynamic surface can make.",
+    "icon": "wind",
+    "related_formula_id": "airflow",
+    "simulator_param": "wind_speed",
+    "learn_more": {
+      "full_explanation": "Airflow can be smooth and predictable, or chaotic and swirling. F1 engineers try to keep airflow smooth and attached over key surfaces, because once it starts swirling and breaking away, it makes far less useful force.",
+      "f1_application": "The small winglets on the front wing edges, and the floor edges, are all shaped specifically to guide where airflow goes and keep it clean before it reaches the floor and diffuser.",
+      "why_important": "Every downforce and drag number in this simulator ultimately depends on how fast and how cleanly air is flowing over the car's surfaces.",
+      "advantages": "Well-managed airflow means more predictable, controllable aerodynamic forces at every speed.",
+      "disadvantages": "Airflow is easily disturbed by nearby cars, changing track surfaces, or even minor damage — making it one of the hardest things to fully control.",
+      "interesting_facts": "Following another car closely can cost a significant chunk of a car's downforce, which is a big reason overtaking in F1 has historically been hard."
+    }
+  },
+  {
+    "id": "pressure",
+    "name": "Pressure",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Pressure is the force air pushes with, per unit of area, on a surface. A difference in pressure above and below a wing is what creates lift or downforce.",
+    "icon": "gauge",
+    "related_formula_id": "pressure",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Wherever airflow speeds up, its pressure drops; wherever it slows down, pressure rises. Wings and floors are shaped specifically to create a speed difference — and therefore a pressure difference — between their top and bottom surfaces.",
+      "f1_application": "The underside of an F1 floor is shaped to speed up the air, lowering pressure there compared to the top of the car — that pressure gap is a big source of downforce.",
+      "why_important": "Nearly every aerodynamic force in this simulator is really just a pressure difference, added up across a surface.",
+      "advantages": "Thinking in terms of pressure gives a simple, intuitive way to understand why a wing or floor makes force at all.",
+      "disadvantages": "Pressure alone doesn't show exactly where on a surface the force is strongest — for that you'd need a full pressure map.",
+      "interesting_facts": "The pressure difference behind F1 downforce is often only a few percent of normal atmospheric pressure, yet it's enough to create tonnes of force at speed."
+    }
+  },
+  {
+    "id": "lift",
+    "name": "Lift",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Lift is the sideways-to-airflow force a surface makes. On a plane it points up; on an F1 car, the wings are flipped so this force points down instead, as downforce.",
+    "icon": "wing",
+    "related_formula_id": "lift",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Lift happens whenever a surface speeds up the air differently on its two sides, creating a pressure difference. Whether the resulting force points up or down depends entirely on which side is shaped to speed up the air.",
+      "f1_application": "F1 front and rear wings are basically upside-down aircraft wings, built to flip the direction of this force so it presses the car down instead of lifting it up.",
+      "why_important": "Understanding lift as a general idea is the foundation for understanding every downforce-making surface on the car.",
+      "advantages": "The same well-tested aerodynamic theory used in aviation carries straight over to race car design.",
+      "disadvantages": "The exact strength of this force isn't given by the basic formula alone — it has to come from wind tunnel or computer testing.",
+      "interesting_facts": "Commercial aircraft wings and F1 wings use the exact same underlying formula, just with the force pointing in opposite directions."
+    }
+  },
+  {
+    "id": "drag",
+    "name": "Drag",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Drag is the force that resists a car's motion through air. More drag means more engine power is needed to keep the same speed, directly limiting top speed.",
+    "icon": "drag",
+    "related_formula_id": "drag",
+    "simulator_param": "vehicle_speed",
+    "learn_more": {
+      "full_explanation": "Drag comes from two places: pressure drag (a pressure difference between the front and back of the car) and skin-friction drag (air rubbing along the car's surface). At F1 speeds, pressure drag is the bigger of the two.",
+      "f1_application": "Teams run lower-drag setups at tracks like Monza to get more top speed on the long straights, and use DRS to temporarily cut rear wing drag as well.",
+      "why_important": "Drag grows with the square of speed, so it becomes a bigger and bigger obstacle to top speed as a car goes faster.",
+      "advantages": "Cutting drag directly raises top speed and uses less energy over a race.",
+      "disadvantages": "Cutting drag usually means cutting downforce too, which costs cornering grip — this trade-off sits at the heart of every aero setup decision.",
+      "interesting_facts": "F1 cars are actually less 'slippery' through the air than most road cars, because they trade some of that efficiency away for downforce."
+    }
+  },
+  {
+    "id": "front-wing",
+    "name": "Front Wing",
+    "category": "Formula One Components",
+    "difficulty": "Intermediate",
+    "intro": "The front wing is the first part of the car to meet oncoming air. It makes front-end downforce and steers airflow toward the rest of the car.",
+    "icon": "wing",
+    "related_formula_id": "downforce",
+    "simulator_param": "front_wing_angle",
+    "learn_more": {
+      "full_explanation": "The front wing is made of several curved sections that make downforce right over the front tyres, while also directing air around those tyres and toward the floor and sidepods.",
+      "f1_application": "Front wing angle is one of the most frequently adjusted setup settings, directly controlling how much grip the front of the car has compared to the rear.",
+      "why_important": "Since it's the first surface air meets, the front wing's performance affects the airflow quality for every part behind it.",
+      "advantages": "Highly adjustable and very effective at fine-tuning front-end grip for a specific track or driving style.",
+      "disadvantages": "Very sensitive to ride height changes and to messy air from a car ahead, since it sits so close to the ground and to other cars.",
+      "interesting_facts": "Even minor front wing damage can dramatically change how a car handles, which is why the wing tips are often the first thing to get damaged in close racing."
+    }
+  },
+  {
+    "id": "rear-wing",
+    "name": "Rear Wing",
+    "category": "Formula One Components",
+    "difficulty": "Intermediate",
+    "intro": "The rear wing makes downforce over the rear tyres, giving traction and high-speed stability, but at the cost of extra drag.",
+    "icon": "wing",
+    "related_formula_id": "downforce",
+    "simulator_param": "rear_wing_angle",
+    "learn_more": {
+      "full_explanation": "Mounted at the very back of the car, the rear wing works alongside the diffuser to make rear downforce. Its angle is one of the biggest single levers for trading drag against downforce.",
+      "f1_application": "Rear wing angle changes per track — steep angles for high-downforce street circuits, shallow angles for low-drag tracks like Monza.",
+      "why_important": "Rear downforce strongly affects traction out of corners and how stable the car feels under braking — both critical to lap time.",
+      "advantages": "Very effective at adding rear-end grip and stability, especially at high speed.",
+      "disadvantages": "Directly increases drag and lowers top speed — DRS exists specifically to manage this trade-off.",
+      "interesting_facts": "DRS (Drag Reduction System) opens a flap in the rear wing on straights, temporarily cutting drag with almost no downforce needed at that moment."
+    }
+  },
+  {
+    "id": "diffuser",
+    "name": "Diffuser",
+    "category": "Formula One Components",
+    "difficulty": "Advanced",
+    "intro": "The diffuser is the expanding channel at the rear underside of the car that helps speed up the air beneath the floor, adding a lot of downforce.",
+    "icon": "floor",
+    "related_formula_id": "ground-effect",
+    "simulator_param": "ride_height",
+    "learn_more": {
+      "full_explanation": "As air passes under the floor and reaches the diffuser, the widening channel shape helps that air slow back down to normal pressure smoothly. That lets the floor ahead of it speed up the air (and make downforce) more effectively, without the airflow suddenly breaking away.",
+      "f1_application": "How the diffuser and floor work together was central to the ground-effect-focused rules brought in for 2022.",
+      "why_important": "Without an effective diffuser, the floor can't make its full potential downforce, because the air needs somewhere to expand back to normal pressure smoothly.",
+      "advantages": "Adds a large amount of downforce with a fairly small drag penalty, since it works with airflow that's already moving under the floor.",
+      "disadvantages": "Very sensitive to ride height and the car's pitch angle, and prone to the airflow suddenly breaking away if the expansion is too sharp.",
+      "interesting_facts": "Diffuser design was at the centre of several famous F1 aerodynamic innovations, including the 2009 'double diffuser' controversy."
+    }
+  },
+  {
+    "id": "floor",
+    "name": "Floor",
+    "category": "Formula One Components",
+    "difficulty": "Advanced",
+    "intro": "The floor is the large, shaped underside of the car — now the single biggest source of downforce on modern F1 cars, through ground effect.",
+    "icon": "floor",
+    "related_formula_id": "ground-effect",
+    "simulator_param": "ride_height",
+    "learn_more": {
+      "full_explanation": "Modern F1 floors use shaped tunnels that narrow and then widen, to speed up the air passing beneath the car, lowering pressure and making downforce — before the diffuser lets that air expand back out smoothly.",
+      "f1_application": "Since 2022, the floor has been the single biggest source of downforce on an F1 car — more important than either wing.",
+      "why_important": "Floor-generated downforce is much more efficient (better grip-to-drag trade-off) than wing-generated downforce, which is why it's so central to modern car design.",
+      "advantages": "Makes a large amount of downforce with comparatively little drag.",
+      "disadvantages": "Very sensitive to ride height — running it too low risks the floor scraping the track, which can cause a loss of control or damage.",
+      "interesting_facts": "A bouncing problem called 'porpoising,' caused by the ride height oscillating, was a major engineering headache when ground-effect floors returned to F1 in 2022."
+    }
+  },
+  {
+    "id": "sidepods",
+    "name": "Sidepods",
+    "category": "Formula One Components",
+    "difficulty": "Intermediate",
+    "intro": "Sidepods house the radiators and cooling system while also shaping airflow toward the back of the car and the diffuser.",
+    "icon": "sidepod",
+    "related_formula_id": "drag",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Beyond cooling, sidepod shape has a big effect on how airflow is directed along the sides of the car toward the rear — affecting both drag and the quality of air reaching the diffuser.",
+      "f1_application": "Sidepod design became a hot topic in 2022–2023 when teams tried very different 'zero-pod' and slimmed-down shapes to manage this same airflow.",
+      "why_important": "Poorly-shaped sidepods can disrupt air heading toward the back of the car, weakening the floor and diffuser's effectiveness.",
+      "advantages": "Well-designed sidepods cool the engine efficiently while adding minimal drag and helping rear-end aerodynamics.",
+      "disadvantages": "Cooling needs and aerodynamic goals often pull in opposite directions — more cooling airflow usually means more drag.",
+      "interesting_facts": "Different teams have taken very different-looking approaches to sidepod shape while chasing the exact same underlying aerodynamic goal."
+    }
+  },
+  {
+    "id": "drs",
+    "name": "DRS (Drag Reduction System)",
+    "category": "Formula One Components",
+    "difficulty": "Intermediate",
+    "intro": "DRS is a driver-activated flap in the rear wing that opens on straights to cut drag, boosting top speed to help with overtaking.",
+    "icon": "drs",
+    "related_formula_id": "drag",
+    "simulator_param": "rear_wing_angle",
+    "learn_more": {
+      "full_explanation": "When activated in a designated zone, DRS opens a gap in the top of the rear wing, letting air pass through more easily. That significantly cuts drag — and boosts top speed — for that section of track.",
+      "f1_application": "DRS can only be used in specific FIA-marked zones, and usually only when a car is within one second of the car ahead at a set detection point.",
+      "why_important": "DRS was brought in specifically to help a following car overtake, by cancelling out some of the drag and dirty-air disadvantage of following closely.",
+      "advantages": "Gives a real, legal top-speed boost exactly when it's most useful — during an overtaking attempt.",
+      "disadvantages": "Only usable in specific zones and conditions, and gives no benefit in corners, where downforce still matters most.",
+      "interesting_facts": "DRS was first introduced to Formula One in the 2011 season, as part of an effort to increase overtaking."
+    }
+  },
+  {
+    "id": "downforce",
+    "name": "Downforce",
+    "category": "Vehicle Performance",
+    "difficulty": "Intermediate",
+    "intro": "Downforce is the downward force pushing the car onto the track, made by the wings and floor, which gives the tyres far more grip than the car's own weight alone would.",
+    "icon": "downforce",
+    "related_formula_id": "downforce",
+    "simulator_param": "front_wing_angle",
+    "learn_more": {
+      "full_explanation": "Downforce happens whenever a surface makes lower pressure above it (or below it, for the floor) than on the opposite side, so the net force pushes down instead of up.",
+      "f1_application": "F1 cars can make several times their own weight in downforce at high speed, letting them corner far faster than tyre grip alone would allow.",
+      "why_important": "Downforce is the single biggest reason F1 cars corner so much faster than a road car of similar weight.",
+      "advantages": "Boosts cornering speed and braking stability without adding any extra weight to the car.",
+      "disadvantages": "Because it grows with the square of speed, downforce is weak in slow corners and can drop off suddenly if the airflow breaks away.",
+      "interesting_facts": "At high enough speed, an F1 car could theoretically drive upside down on a ceiling, purely from downforce — though no one has actually tried it."
+    }
+  },
+  {
+    "id": "top-speed",
+    "name": "Top Speed",
+    "category": "Vehicle Performance",
+    "difficulty": "Intermediate",
+    "intro": "Top speed is the fastest a car can go, set by the balance between how much power the engine has and how much drag is holding it back.",
+    "icon": "speed",
+    "related_formula_id": "drag",
+    "simulator_param": "rear_wing_angle",
+    "learn_more": {
+      "full_explanation": "As speed goes up, drag climbs with the square of speed while the engine's available power stays roughly the same — so top speed is reached exactly where engine power and drag are equally matched.",
+      "f1_application": "Teams pick lower-drag setups (less wing angle) on tracks with long straights to boost top speed, accepting some loss of cornering downforce in return.",
+      "why_important": "Top speed directly affects lap time on tracks with long straights, and is a key trade-off against cornering-focused, high-downforce setups.",
+      "advantages": "Higher top speed helps on straights and during overtaking moves.",
+      "disadvantages": "Chasing top speed usually means giving up downforce, which costs time in every corner on the lap.",
+      "interesting_facts": "F1 cars can top 350 km/h in low-downforce, high-power configurations on the fastest tracks."
+    }
+  },
+  {
+    "id": "cornering-performance",
+    "name": "Cornering Performance",
+    "category": "Vehicle Performance",
+    "difficulty": "Intermediate",
+    "intro": "Cornering performance is how quickly a car can change direction, driven by a mix of mechanical tyre grip and aerodynamic downforce.",
+    "icon": "corner",
+    "related_formula_id": "weight-transfer",
+    "simulator_param": "front_wing_angle",
+    "learn_more": {
+      "full_explanation": "The fastest speed a car can take through a corner depends on how much total sideways grip the tyres can generate — which comes from a mix of the car's weight, its downforce, and the tyre's own grip level.",
+      "f1_application": "F1 cars can pull over 4-5 times their own weight in sideways force through fast corners, largely thanks to downforce adding grip beyond what weight alone would give.",
+      "why_important": "Since most tracks are dominated by corners rather than straights, cornering performance is often the single biggest factor in overall lap time.",
+      "advantages": "Strong cornering performance helps almost the whole lap, not just the corners themselves, since it also affects how fast the car exits onto the next straight.",
+      "disadvantages": "Setups built purely for cornering (high downforce) usually cost straight-line speed.",
+      "interesting_facts": "Some of F1's fastest corners, like Copse at Silverstone, are taken at speeds where downforce contributes more grip than the tyres and car weight combined."
+    }
+  },
+  {
+    "id": "straight-line-performance",
+    "name": "Straight Line Performance",
+    "category": "Vehicle Performance",
+    "difficulty": "Beginner",
+    "intro": "Straight line performance measures how quickly a car speeds up and how fast it can go on a straight, mainly set by engine power and drag.",
+    "icon": "speed",
+    "related_formula_id": "drag",
+    "simulator_param": "rear_wing_angle",
+    "learn_more": {
+      "full_explanation": "On a straight, how fast a car accelerates is limited by the balance between engine push and drag (plus a small amount of rolling resistance) — which is why low-drag setups do better here, even if it costs cornering grip.",
+      "f1_application": "Tracks like Monza, with very long straights, reward teams who run minimal wing angle to prioritise straight-line performance over cornering downforce.",
+      "why_important": "Straight-line performance directly affects both overtaking chances and overall lap time on straight-heavy tracks.",
+      "advantages": "Strong straight-line performance opens up overtaking chances under braking at the end of a straight.",
+      "disadvantages": "Building purely for straight-line speed usually means giving up cornering grip elsewhere on the lap.",
+      "interesting_facts": "DRS exists specifically to give a short, temporary straight-line boost without permanently giving up cornering downforce for the whole lap."
+    }
+  },
+  {
+    "id": "stability",
+    "name": "Vehicle Stability",
+    "category": "Vehicle Performance",
+    "difficulty": "Advanced",
+    "intro": "Stability describes how predictably a car reacts to small disturbances — a bump, a gust of wind — at speed. It's key to driver confidence under braking and at high speed.",
+    "icon": "stability",
+    "related_formula_id": "vehicle-stability",
+    "simulator_param": "ride_height",
+    "learn_more": {
+      "full_explanation": "Stability depends heavily on where the car's aerodynamic center sits compared to where its weight is centered. Get that relationship wrong, and small disturbances can grow instead of naturally settling back down.",
+      "f1_application": "Teams carefully balance front and rear downforce to keep the car stable under braking and through fast direction changes.",
+      "why_important": "An unstable car isn't just slower — it's also more dangerous, since small errors or bumps can spiral into a loss of control.",
+      "advantages": "A stable car lets drivers push closer to the limit with confidence, which usually means faster lap times overall.",
+      "disadvantages": "Chasing maximum stability sometimes means sacrificing outright peak grip or the fastest possible cornering speed.",
+      "interesting_facts": "The feathers on the tail of an arrow exist for exactly the same reason F1 cars need the right aero balance — to keep things stable in flight (or on track)."
+    }
+  },
+  {
+    "id": "bernoulli-principle",
+    "name": "Bernoulli Principle",
+    "category": "Engineering Principles",
+    "difficulty": "Intermediate",
+    "intro": "Bernoulli's Principle says faster-moving air has lower pressure. It's the core reason curved wing and floor shapes can make aerodynamic force at all.",
+    "icon": "bernoulli",
+    "related_formula_id": "bernoulli",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "For steady, smooth airflow, speed and pressure trade off directly: speed the air up, and its pressure has to drop. Wings and floors are shaped specifically to make use of this relationship.",
+      "f1_application": "A wing's curved top and flatter bottom speed up the air differently on each side — Bernoulli's principle is what turns that speed difference into the pressure difference that makes downforce.",
+      "why_important": "This one idea is the foundation for basically all wing and floor aerodynamics used in both motorsport and aviation.",
+      "advantages": "Gives a fast, intuitive way to reason about how a shape change will affect pressure, without solving the harder, full flow equations.",
+      "disadvantages": "Strictly speaking, it only applies to smooth, steady flow with no internal friction — real, turbulent airflow around a race car doesn't perfectly match those ideal conditions.",
+      "interesting_facts": "The same principle explains why a shower curtain gets pulled inward by fast-moving water, and it's the same idea behind how an aircraft wing makes lift."
+    }
+  },
+  {
+    "id": "newtons-laws",
+    "name": "Newton's Laws",
+    "category": "Engineering Principles",
+    "difficulty": "Beginner",
+    "intro": "Newton's three laws of motion describe how forces cause acceleration — the foundation for analysing every part of a car's braking, cornering, and acceleration.",
+    "icon": "physics",
+    "related_formula_id": "newtons-laws",
+    "simulator_param": "vehicle_speed",
+    "learn_more": {
+      "full_explanation": "The first law says an object stays still or moving in a straight line unless a force acts on it. The second law (F=ma) says a force causes acceleration in proportion to itself, and inversely to mass. The third law says every force has an equal and opposite reaction force.",
+      "f1_application": "An F1 car's braking force, tyre grip limits, and how fast it accelerates out of corners are all direct examples of these three laws.",
+      "why_important": "Almost every vehicle dynamics calculation in this simulator eventually comes back to Newton's second law.",
+      "advantages": "Extremely general — the same laws apply to braking, cornering, acceleration, and even crash structures.",
+      "disadvantages": "Classical mechanics like this breaks down at speeds close to light-speed or at the scale of atoms — completely irrelevant for race cars, but worth knowing as a limit of the laws.",
+      "interesting_facts": "The third law's reaction force is literally why tyres can push a car forward at all — the tyre pushes backward on the road, and the road pushes the car forward in return."
+    }
+  },
+  {
+    "id": "pressure-difference",
+    "name": "Pressure Difference",
+    "category": "Engineering Principles",
+    "difficulty": "Intermediate",
+    "intro": "Pressure difference is the gap between the pressure on two sides of a surface — added up over the whole area, this gap is literally what an aerodynamic force is.",
+    "icon": "gauge",
+    "related_formula_id": "pressure-distribution",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "Every wing, floor, and diffuser works by creating a pressure difference between its two sides (or between itself and the surrounding air) — that difference, spread over the whole surface, is what gives the resulting force.",
+      "f1_application": "Colourful pressure-map plots from computer simulations, showing this difference across every surface, are a daily tool for F1 engineers refining new parts.",
+      "why_important": "Understanding pressure difference is what connects the abstract idea of 'airflow' to a concrete, usable force number.",
+      "advantages": "Shows detailed, exact-location insight into where a surface makes the most (or least) force.",
+      "disadvantages": "Getting this data needs detailed computer simulation or wind-tunnel sensors — it can't be estimated with simple hand calculations.",
+      "interesting_facts": "Weather maps showing pressure contours across a region use exactly the same idea of visualising how pressure changes across space."
+    }
+  },
+  {
+    "id": "drag-equation",
+    "name": "Drag Equation",
+    "category": "Engineering Principles",
+    "difficulty": "Beginner",
+    "intro": "The drag equation works out the resistive force air puts on a moving car, based on speed, air density, frontal area, and a drag coefficient.",
+    "icon": "drag",
+    "related_formula_id": "drag",
+    "simulator_param": "vehicle_speed",
+    "learn_more": {
+      "full_explanation": "F_D = ½ρv²AC_D combines air density, the square of relative speed, frontal area, and a shape-dependent coefficient into a single force value, measured in newtons.",
+      "f1_application": "This exact formula (with an F1 car's specific numbers) is what determines top speed and straight-line performance in this simulator.",
+      "why_important": "Every drag number shown in the simulator's output panel comes directly from this formula.",
+      "advantages": "Simple, well-tested, and easy to use once the drag coefficient is known from testing or simulation.",
+      "disadvantages": "The drag coefficient itself isn't predicted by the formula — it has to come from wind tunnel or computer testing.",
+      "interesting_facts": "Because drag grows with speed squared, doubling your speed doesn't double drag — it quadruples it."
+    }
+  },
+  {
+    "id": "lift-equation",
+    "name": "Lift Equation",
+    "category": "Engineering Principles",
+    "difficulty": "Beginner",
+    "intro": "The lift equation works out the sideways-to-airflow force made by a wing-shaped surface — the basis for calculating F1 downforce.",
+    "icon": "wing",
+    "related_formula_id": "lift",
+    "simulator_param": null,
+    "learn_more": {
+      "full_explanation": "F_L = ½ρv²AC_L has exactly the same shape as the drag equation, but describes the sideways (rather than opposing) aerodynamic force — on an F1 car, this becomes downforce once the coefficient is set negative.",
+      "f1_application": "Every wing and floor downforce calculation in this simulator uses this equation, with the sign flipped compared to a normal aircraft wing.",
+      "why_important": "It's the single formula every downforce-making part on the car ultimately comes from.",
+      "advantages": "One formula covers both aircraft lift and race car downforce, just with a different coefficient sign.",
+      "disadvantages": "Like the drag equation, the coefficient itself has to come from testing rather than being predicted directly.",
+      "interesting_facts": "Commercial aircraft and F1 cars use the exact same formula — only the direction the force is meant to point is different."
+    }
+  }
+]

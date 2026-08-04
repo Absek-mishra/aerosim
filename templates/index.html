@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroSim | Formula &amp; Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-speed-lines"></div>
+</div>
+
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">
+      <span class="logo-ring"></span>
+      <span class="logo-text">A<span class="logo-accent">S</span></span>
+    </div>
+    <div class="page-id">
+      <span class="page-id-label">// CURRENT SCREEN</span>
+      <span class="page-id-name">Formula &amp; Concepts</span>
+    </div>
+  </div>
+
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav class="topbar-right" id="mainNav">
+    <a href="/" class="nav-link">Dashboard</a>
+    <a href="/formulas" class="nav-link active">Formula &amp; Concepts</a>
+    <a href="/simulator" class="nav-link">Simulator</a>
+    <a href="/learn" class="nav-link">Learn</a>
+    <a href="/feedback" class="nav-link">Feedback</a>
+    <a href="/about" class="nav-link">About</a>
+  </nav>
+</header>
+
+<div class="header-strip" aria-hidden="true"></div>
+
+<main class="page-main">
+  <div class="content-loading" id="contentLoading">Loading formula library…</div>
+
+  <!-- ===================== SCREEN 1: INTRO / GATE ===================== -->
+  <section class="screen" data-screen="intro" id="screenIntro" hidden>
+    <div class="intro-content">
+      <p class="eyebrow">FORMULA &amp; CONCEPTS LIBRARY</p>
+      <h1>Every formula behind the simulator, explained simply.</h1>
+      <p class="intro-text">
+        This page collects every equation and engineering idea used across AeroSim — from
+        the basics of aerodynamics to the math running quietly behind the scenes — sorted
+        into categories so you can go straight to whatever you're curious about.
+      </p>
+      <button class="btn-primary" id="seeFormulasBtn">See Formulas</button>
+    </div>
+
+    <div class="intro-roadmap">
+      <span class="roadmap-heading">Roadmap</span>
+      <div class="roadmap-item">
+        <span class="roadmap-tag">V2</span>
+        <p>Interactive visualizations, 3D illustrations, AI explanations, video demos, step-by-step derivations.</p>
+      </div>
+      <div class="roadmap-item">
+        <span class="roadmap-tag">V3</span>
+        <p>CFD animation, interactive airflow view, engineering quizzes, saved favourites.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 2: CATEGORY PICKER ===================== -->
+  <section class="screen" data-screen="categories" id="screenCategories" hidden>
+    <button class="back-link" id="backToIntroBtn">← Back</button>
+    <h2 class="screen-title">Pick a category</h2>
+    <div class="category-grid" id="categoryGrid">
+      <!-- populated by script.js -->
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 3: BROWSING A CATEGORY ===================== -->
+  <section class="screen" data-screen="browse" id="screenBrowse" hidden>
+    <div class="browse-toolbar">
+      <a href="#" class="all-categories-link" id="allCategoriesLink">← Back to Start</a>
+
+      <div class="toolbar-controls">
+        <div class="category-switcher" id="categorySwitcher">
+          <button class="switcher-btn" id="categorySwitcherBtn" type="button">
+            <span id="currentCategoryLabel">Aerodynamics</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="switcher-dropdown" id="categorySwitcherDropdown" hidden>
+            <!-- populated by script.js -->
+          </div>
+        </div>
+
+        <div class="difficulty-filter" id="difficultyFilter">
+          <button class="difficulty-btn" id="difficultyBtn" type="button">
+            Difficulty: <span id="currentDifficultyLabel">All</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <div class="difficulty-dropdown" id="difficultyDropdown" hidden>
+            <button data-difficulty="All" type="button">All</button>
+            <button data-difficulty="Beginner" type="button"><span class="difficulty-dot beginner"></span> Beginner</button>
+            <button data-difficulty="Intermediate" type="button"><span class="difficulty-dot intermediate"></span> Intermediate</button>
+            <button data-difficulty="Advanced" type="button"><span class="difficulty-dot advanced"></span> Advanced</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category-heading-row">
+      <h2 id="browseCategoryTitle">Aerodynamics</h2>
+      <span class="category-count" id="browseCategoryCount"></span>
+    </div>
+
+    <div class="content-empty" id="contentEmpty" hidden>
+      No formulas match this filter. Try a different difficulty level.
+    </div>
+
+    <div class="card-grid" id="cardGrid"></div>
+
+    <div class="non-simulator-note" id="nonSimulatorNote" hidden></div>
+  </section>
+</main>
+
+<!-- ===================== LEARN MORE MODAL ===================== -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+
+    <div class="modal-header">
+      <span class="modal-category" id="modalCategory"></span>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-formula" id="modalFormula"></p>
+    </div>
+
+    <div class="modal-body" id="modalBody">
+      <!-- populated by script.js -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <span class="footer-item">© <span id="footerYear"></span> AeroSim Project</span>
+  <span class="footer-sep">|</span>
+  <span class="footer-item">Formula &amp; Concepts Library</span>
+  <span class="footer-sep">|</span>
+  <span class="footer-item">v<span id="footerVersion">1.1.0</span></span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

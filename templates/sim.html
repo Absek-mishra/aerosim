@@ -1,0 +1,229 @@
+
+
+Sim · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroSim | Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}">
+</head>
+<body>
+ 
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-speed-lines"></div>
+</div>
+ 
+ 
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">
+      <span class="logo-ring"></span>
+      <span class="logo-text">A<span class="logo-accent">S</span></span>
+    </div>
+    <div class="page-id">
+      <span class="page-id-label">// CURRENT SCREEN</span>
+      <span class="page-id-name">Simulator</span>
+    </div>
+  </div>
+ 
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+ 
+  <nav class="topbar-right" id="mainNav">
+    <a href="/" class="nav-link">Dashboard</a>
+<a href="/formulas" class="nav-link">Formula &amp; Concepts</a>
+    <a href="#" class="nav-link active">Simulator</a>
+    <a href="/learn" class="nav-link">Learn</a>
+    <a href="/feedback" class="nav-link">Feedback</a>
+    <a href="/about" class="nav-link">About</a>
+  </nav>
+</header>
+ 
+<div class="header-strip" aria-hidden="true"></div>
+ 
+<!-- ===================== SIMULATOR LAYOUT ===================== -->
+<div class="sim-layout">
+ 
+  <!-- ============ LEFT CONTROL PANEL ============ -->
+  <aside class="control-panel" id="controlPanel" aria-label="Simulation parameters">
+    <div class="panel-heading">
+      <span class="panel-title">Control Panel</span>
+      <button class="reset-btn" id="resetBtn" title="Reset all parameters to default">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 12a9 9 0 1 1-3-6.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M21 3v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Reset
+      </button>
+    </div>
+ 
+    <div class="controls-scroll" id="controlsScroll">
+      <!-- Standard sliders (front wing, rear wing, ride height, vehicle speed, wind speed)
+           are generated into here by sim.js from /api/sim/config -->
+      <div id="standardControls"></div>
+ 
+      <!-- Wind direction gets its own circular selector, built separately -->
+      <div class="control-group" id="windDirectionGroup">
+        <div class="control-label-row">
+          <label for="windDirectionSlider">Wind Direction</label>
+          <span class="control-value"><span id="windDirectionValue">0</span>°</span>
+        </div>
+        <div class="compass-wrap">
+          <svg class="compass" id="compassDial" width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--blueprint-blue)" stroke-width="1.5" stroke-dasharray="2 6" opacity="0.5"/>
+            <text x="60" y="14" text-anchor="middle" class="compass-label">N</text>
+            <text x="110" y="64" text-anchor="middle" class="compass-label">E</text>
+            <text x="60" y="112" text-anchor="middle" class="compass-label">S</text>
+            <text x="10" y="64" text-anchor="middle" class="compass-label">W</text>
+            <line id="compassNeedle" x1="60" y1="60" x2="60" y2="14" stroke="var(--blueprint-blue)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="60" r="4" fill="var(--blueprint-blue)"/>
+            <circle id="compassHandle" cx="60" cy="14" r="7" fill="var(--navy-black)" stroke="var(--blueprint-blue)" stroke-width="2" style="cursor:grab;"/>
+          </svg>
+          <span class="compass-hint">Drag the dot, or use the slider below</span>
+        </div>
+        <input type="range" id="windDirectionSlider" min="0" max="359" step="1" value="0" class="slider">
+      </div>
+    </div>
+ 
+    <div class="panel-footer">
+      <span class="panel-footer-title">Roadmap</span>
+      <div class="roadmap-item"><span class="roadmap-tag">V2</span><p>Air density, temperature, humidity, save/compare setups, AI explanations.</p></div>
+      <div class="roadmap-item"><span class="roadmap-tag">V3</span><p>CFD-inspired airflow, other car models &amp; circuits, wet conditions, suspension &amp; tyre modelling.</p></div>
+    </div>
+  </aside>
+ 
+  <!-- ============ CENTER + RIGHT + BELOW ============ -->
+  <div class="sim-main">
+ 
+    <div class="sim-main-top">
+      <!-- Center simulation area -->
+      <section class="sim-stage" aria-label="Live airflow simulation">
+        <div class="stage-header">
+          <span class="stage-title">Live Airflow Visualization</span>
+          <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow</span>
+        </div>
+        <canvas id="airflowCanvas" width="760" height="420"></canvas>
+        <div class="stage-legend">
+          <span class="legend-item"><span class="legend-swatch legend-swatch-flow"></span> Simplified airflow direction</span>
+          <span class="legend-item"><span class="legend-swatch legend-swatch-patch"></span> Tyre contact patch (darkens under load)</span>
+          <span class="legend-item"><span class="legend-swatch legend-swatch-strut"></span> Suspension travel (compresses with downforce)</span>
+        </div>
+      </section>
+ 
+      <!-- Right output panel -->
+      <aside class="output-panel" aria-label="Live calculated outputs">
+        <div class="panel-heading">
+          <span class="panel-title">Live Outputs</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+ 
+        <div class="output-grid">
+          <div class="output-card">
+            <span class="output-label">Downforce</span>
+            <span class="output-value" id="outDownforce">–</span>
+            <span class="output-unit">N</span>
+          </div>
+          <div class="output-card">
+            <span class="output-label">Drag</span>
+            <span class="output-value" id="outDrag">–</span>
+            <span class="output-unit">N</span>
+          </div>
+          <div class="output-card">
+            <span class="output-label">Lift</span>
+            <span class="output-value" id="outLift">–</span>
+            <span class="output-unit">N</span>
+          </div>
+          <div class="output-card">
+            <span class="output-label">Est. Top Speed</span>
+            <span class="output-value" id="outTopSpeed">–</span>
+            <span class="output-unit">km/h</span>
+          </div>
+          <div class="output-card">
+            <span class="output-label">Cornering Performance</span>
+            <span class="output-value" id="outCornering">–</span>
+            <span class="output-unit">g</span>
+          </div>
+          <div class="output-card">
+            <span class="output-label">Aero Efficiency</span>
+            <span class="output-value" id="outEfficiency">–</span>
+            <span class="output-unit">L/D</span>
+          </div>
+        </div>
+ 
+        <!-- Engineering explanation panel -->
+        <div class="explanation-panel">
+          <div class="explanation-heading" id="explanationHeading">Adjust any parameter to begin</div>
+          <p class="explanation-text" id="explanationText">
+            Move a slider on the left and this panel will explain, in plain language, why the outputs changed the way they did.
+          </p>
+        </div>
+ 
+        <!-- Result summary -->
+        <div class="summary-box" id="summaryBox">
+          <span class="summary-title">Result Summary</span>
+          <ul class="summary-list" id="summaryList">
+            <li class="summary-empty">No changes yet</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+ 
+    <!-- ============ GRAPH SECTION ============ -->
+    <section class="graph-section" aria-label="Performance graphs">
+      <div class="graph-card">
+        <span class="graph-title">Downforce vs Speed</span>
+        <canvas id="graphDownforceSpeed" height="200"></canvas>
+      </div>
+      <div class="graph-card">
+        <span class="graph-title">Drag vs Speed</span>
+        <canvas id="graphDragSpeed" height="200"></canvas>
+      </div>
+      <div class="graph-card">
+        <span class="graph-title">Wing Angle vs Downforce</span>
+        <canvas id="graphWingDownforce" height="200"></canvas>
+      </div>
+      <div class="graph-card">
+        <span class="graph-title">Wing Angle vs Drag</span>
+        <canvas id="graphWingDrag" height="200"></canvas>
+      </div>
+    </section>
+ 
+  </div>
+</div>
+ 
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <span class="footer-item">© <span id="footerYear"></span> AeroSim Project</span>
+  <span class="footer-sep">|</span>
+  <span class="footer-item">Simulator</span>
+  <span class="footer-sep">|</span>
+  <span class="footer-item">v<span id="footerVersion">1.1.0</span></span>
+</footer>
+ 
+<!-- Slider template used by sim.js when building the standard controls -->
+<template id="sliderTemplate">
+  <div class="control-group">
+    <div class="control-label-row">
+      <label></label>
+      <span class="control-value-wrap">
+        <input type="number" class="control-number-input" inputmode="decimal">
+        <span class="control-unit"></span>
+      </span>
+    </div>
+    <input type="range" class="slider">
+  </div>
+</template>
+ 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/sim.js') }}"></script>
+</body>
+</html>
+ 

@@ -32,6 +32,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   syncControlsFromState();
   initWindDirectionControl();
   initResetButton();
+  initEquationButtons();
+  initEquationModalClose();
+  initAssumptionsModal();
+  initConfidenceBadge();
+  initConfidenceModalClose();
+  initSensitivityModalClose();
+  initSaveSetupButton();
+  initCompareButton();
+  initCompareModalClose();
+  renderSavedSetupsList();
   initCharts();
   await runSimulation(null);
   startAirflowAnimation();
@@ -426,7 +436,12 @@ async function runSimulation(changedParam) {
     const data = await res.json();
 
     state.latestOutputs = data.outputs;
+    state.latestEquations = data.equations;
+    state.latestConfidence = data.confidence;
+    state.latestSensitivity = data.sensitivity;
     renderOutputs(data.outputs);
+    renderConfidenceBadge(data.confidence);
+    renderSensitivityButton(data.sensitivity);
     renderExplanation(data.explanation);
     renderSummary(data.result_summary);
     renderGraphs(data.graphs);
@@ -457,15 +472,51 @@ function renderOutputs(outputs) {
     el.dataset.rawValue = String(value);
 
     el.classList.remove('flash-up', 'flash-down');
-    if (!Number.isNaN(previous)) {
-      if (value > previous) el.classList.add('flash-up');
-      else if (value < previous) el.classList.add('flash-down');
+
+    const deltaEl = document.getElementById(`${elId}Delta`);
+    const delta = computeOutputDelta(value, previous);
+
+    if (delta.show) {
+      el.classList.add(delta.isUp ? 'flash-up' : 'flash-down');
       setTimeout(() => el.classList.remove('flash-up', 'flash-down'), 600);
+    }
+
+    if (deltaEl) {
+      if (delta.show) {
+        deltaEl.textContent = delta.text;
+        deltaEl.className = `output-delta ${delta.isUp ? 'up' : 'down'}`;
+        deltaEl.hidden = false;
+      } else {
+        deltaEl.hidden = true;
+      }
     }
   });
 
   const relEl = document.getElementById('relativeAirflowValue');
   if (relEl) relEl.textContent = formatNumber(outputs.relative_airflow_kmh);
+}
+
+/* ----------------------------------------------------------
+   Computes the ▲/▼ + % change shown next to each output value.
+   Deliberately hides the delta (rather than showing something
+   confusing) on: first render, an unchanged value, a zero
+   previous value (percent is undefined), and changes so small
+   they'd round to a misleading "▲ 0.0%".
+---------------------------------------------------------- */
+function computeOutputDelta(value, previous) {
+  if (Number.isNaN(previous)) return { show: false };
+  if (value === previous) return { show: false };
+  if (previous === 0) return { show: false };
+
+  const pct = ((value - previous) / Math.abs(previous)) * 100;
+  if (Math.abs(pct) < 0.05) return { show: false };
+
+  const isUp = value > previous;
+  return {
+    show: true,
+    isUp,
+    text: `${isUp ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%`,
+  };
 }
 
 function formatNumber(value) {
@@ -516,6 +567,380 @@ function renderSummary(summary) {
 }
 
 /* ----------------------------------------------------------
+   Save Setup + Compare -- entirely browser-based (localStorage),
+   no account needed. Each saved setup freezes both the parameter
+   values AND the outputs they produced at that moment, so a
+   comparison later always reflects what was actually seen, even
+   if the underlying physics constants ever change.
+---------------------------------------------------------- */
+const SAVED_SETUPS_KEY = 'aerosim_saved_setups';
+let compareSelection = [];
+
+const PARAM_LABELS = {
+  front_wing_angle: 'Front Wing Angle',
+  rear_wing_angle: 'Rear Wing Angle',
+  ride_height: 'Ride Height',
+  vehicle_speed: 'Vehicle Speed',
+  wind_speed: 'Wind Speed',
+  wind_direction: 'Wind Direction',
+};
+
+const OUTPUT_LABELS = {
+  downforce_n: ['Downforce', 'N'],
+  drag_n: ['Drag', 'N'],
+  lift_n: ['Lift', 'N'],
+  top_speed_kmh: ['Est. Top Speed', 'km/h'],
+  cornering_g: ['Cornering Performance', 'g'],
+  efficiency: ['Aerodynamic Efficiency', 'L/D'],
+};
+
+function loadSavedSetups() {
+  try {
+    const raw = localStorage.getItem(SAVED_SETUPS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (err) {
+    console.error('[AeroSim] Failed to read saved setups:', err);
+    return [];
+  }
+}
+
+function writeSavedSetups(setups) {
+  try {
+    localStorage.setItem(SAVED_SETUPS_KEY, JSON.stringify(setups));
+  } catch (err) {
+    console.error('[AeroSim] Failed to write saved setups:', err);
+    alert('Could not save -- your browser storage may be full or disabled.');
+  }
+}
+
+function initSaveSetupButton() {
+  const btn = document.getElementById('saveSetupBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    if (!state.latestOutputs) return;
+    const name = prompt('Name this setup:', `Setup ${new Date().toLocaleString()}`);
+    if (!name) return;
+
+    const setups = loadSavedSetups();
+    setups.push({
+      id: `setup_${Date.now()}`,
+      name: name.trim().slice(0, 60) || 'Untitled setup',
+      savedAt: new Date().toISOString(),
+      params: { ...state.params },
+      outputs: { ...state.latestOutputs },
+    });
+    writeSavedSetups(setups);
+    renderSavedSetupsList();
+  });
+}
+
+function loadSetupIntoControls(id) {
+  const setup = loadSavedSetups().find(s => s.id === id);
+  if (!setup) return;
+
+  state.previousParams = { ...state.params };
+  Object.keys(state.params).forEach(key => { delete state.params[key]; });
+  Object.assign(state.params, setup.params);
+
+  syncControlsFromState();
+  runSimulation(null);
+}
+
+function deleteSetup(id) {
+  writeSavedSetups(loadSavedSetups().filter(s => s.id !== id));
+  compareSelection = compareSelection.filter(sid => sid !== id);
+  renderSavedSetupsList();
+}
+
+function renderSavedSetupsList() {
+  const container = document.getElementById('savedSetupsList');
+  const emptyEl = document.getElementById('savedSetupsEmpty');
+  const compareBtn = document.getElementById('compareSetupsBtn');
+  if (!container) return;
+
+  const setups = loadSavedSetups();
+
+  if (setups.length === 0) {
+    container.innerHTML = '';
+    if (emptyEl) emptyEl.hidden = false;
+    if (compareBtn) compareBtn.hidden = true;
+    return;
+  }
+  if (emptyEl) emptyEl.hidden = true;
+
+  container.innerHTML = setups.map(s => `
+    <div class="setup-card">
+      <label class="setup-card-select">
+        <input type="checkbox" class="setup-compare-checkbox" data-id="${s.id}" ${compareSelection.includes(s.id) ? 'checked' : ''}>
+      </label>
+      <div class="setup-card-info">
+        <span class="setup-card-name">${escapeHtml(s.name)}</span>
+        <span class="setup-card-meta">${new Date(s.savedAt).toLocaleString()} · ${formatNumber(s.outputs.downforce_n)} N downforce · ${formatNumber(s.outputs.top_speed_kmh)} km/h top speed</span>
+      </div>
+      <div class="setup-card-actions">
+        <button class="setup-load-btn" data-id="${s.id}" type="button">Load</button>
+        <button class="setup-delete-btn" data-id="${s.id}" type="button">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.setup-load-btn').forEach(btn => {
+    btn.addEventListener('click', () => loadSetupIntoControls(btn.dataset.id));
+  });
+
+  container.querySelectorAll('.setup-delete-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (confirm('Delete this saved setup? This cannot be undone.')) {
+        deleteSetup(btn.dataset.id);
+      }
+    });
+  });
+
+  container.querySelectorAll('.setup-compare-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const id = cb.dataset.id;
+      if (cb.checked) {
+        if (compareSelection.length >= 2) {
+          const removedId = compareSelection.shift();
+          const oldCheckbox = container.querySelector(`.setup-compare-checkbox[data-id="${removedId}"]`);
+          if (oldCheckbox) oldCheckbox.checked = false;
+        }
+        compareSelection.push(id);
+      } else {
+        compareSelection = compareSelection.filter(sid => sid !== id);
+      }
+      if (compareBtn) compareBtn.hidden = compareSelection.length !== 2;
+    });
+  });
+}
+
+function initCompareButton() {
+  const btn = document.getElementById('compareSetupsBtn');
+  if (btn) btn.addEventListener('click', openCompareModal);
+}
+
+function openCompareModal() {
+  if (compareSelection.length !== 2) return;
+  const setups = loadSavedSetups();
+  const a = setups.find(s => s.id === compareSelection[0]);
+  const b = setups.find(s => s.id === compareSelection[1]);
+  if (!a || !b) return;
+
+  document.getElementById('compareModalTitleA').textContent = a.name;
+  document.getElementById('compareModalTitleB').textContent = b.name;
+  document.getElementById('compareParamsHeaderA').textContent = a.name;
+  document.getElementById('compareParamsHeaderB').textContent = b.name;
+  document.getElementById('compareOutputsHeaderA').textContent = a.name;
+  document.getElementById('compareOutputsHeaderB').textContent = b.name;
+
+  document.getElementById('compareParamsBody').innerHTML = Object.entries(PARAM_LABELS).map(([key, label]) => `
+    <tr>
+      <td>${label}</td>
+      <td>${formatNumber(a.params[key])}</td>
+      <td>${formatNumber(b.params[key])}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('compareOutputsBody').innerHTML = Object.entries(OUTPUT_LABELS).map(([key, [label, unit]]) => {
+    const aVal = a.outputs[key];
+    const bVal = b.outputs[key];
+    const delta = computeOutputDelta(bVal, aVal);
+    const deltaHtml = delta.show
+      ? `<span class="output-delta ${delta.isUp ? 'up' : 'down'}" style="display:inline-flex;">${delta.text}</span>`
+      : '<span class="compare-no-change">No change</span>';
+    return `
+      <tr>
+        <td>${label}</td>
+        <td>${formatNumber(aVal)} ${unit}</td>
+        <td>${formatNumber(bVal)} ${unit}</td>
+        <td>${deltaHtml}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('compareModalOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function initCompareModalClose() {
+  const overlay = document.getElementById('compareModalOverlay');
+  const closeBtn = document.getElementById('compareModalClose');
+  if (!overlay || !closeBtn) return;
+  const close = () => { overlay.hidden = true; document.body.style.overflow = ''; };
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
+
+/* ----------------------------------------------------------
+   Equation transparency modal — shows the real formula plus
+   the actual current live values behind whichever output the
+   user clicks "Show formula" on.
+---------------------------------------------------------- */
+function initEquationButtons() {
+  document.querySelectorAll('.output-equation-btn').forEach(btn => {
+    btn.addEventListener('click', () => openEquationModal(btn.dataset.metric));
+  });
+}
+
+function openEquationModal(metricKey) {
+  if (!state.latestEquations || !state.latestEquations[metricKey]) return;
+  const eq = state.latestEquations[metricKey];
+
+  document.getElementById('equationModalTitle').textContent = eq.result_label;
+  document.getElementById('equationModalFormula').textContent = eq.formula;
+
+  const varsHtml = eq.variables.map(v => `
+    <div class="equation-var-row">
+      <span class="equation-var-symbol">${escapeHtml(v.symbol)}</span>
+      <span class="equation-var-label">${escapeHtml(v.label)}</span>
+      <span class="equation-var-value">${formatNumber(v.value)} ${escapeHtml(v.unit)}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('equationModalBody').innerHTML = `
+    <div class="equation-variables">${varsHtml}</div>
+    <div class="equation-result-row">
+      <span class="equation-result-label">${escapeHtml(eq.result_label)}</span>
+      <span class="equation-result-value">${formatNumber(eq.result_value)} ${escapeHtml(eq.result_unit)}</span>
+    </div>
+  `;
+
+  document.getElementById('equationModalOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function renderSensitivityButton(sensitivity) {
+  const btn = document.getElementById('sensitivityBtn');
+  if (!btn) return;
+
+  if (!sensitivity) {
+    btn.hidden = true;
+    return;
+  }
+
+  btn.hidden = false;
+  btn.textContent = `📊 Sensitivity: ${sensitivity.parameter_label}`;
+  btn.onclick = openSensitivityModal;
+}
+
+function openSensitivityModal() {
+  const s = state.latestSensitivity;
+  if (!s) return;
+
+  document.getElementById('sensitivityModalTitle').textContent = s.parameter_label;
+  document.getElementById('sensitivityModalIntro').textContent =
+    `How each output responds to nudging ${s.parameter_label} away from its current value of ${formatNumber(s.current_value)}, with every other slider held exactly where it is.`;
+
+  document.getElementById('sensitivityLowHeader').textContent = `At ${formatNumber(s.low_value)}`;
+  document.getElementById('sensitivityHighHeader').textContent = `At ${formatNumber(s.high_value)}`;
+
+  const body = document.getElementById('sensitivityTableBody');
+  body.innerHTML = s.rows.map(row => {
+    const lowClass = row.low_pct === null ? '' : (row.low_pct > 0 ? 'up' : row.low_pct < 0 ? 'down' : '');
+    const highClass = row.high_pct === null ? '' : (row.high_pct > 0 ? 'up' : row.high_pct < 0 ? 'down' : '');
+    const lowText = row.low_pct === null ? '–' : `${row.low_pct > 0 ? '+' : ''}${row.low_pct}%`;
+    const highText = row.high_pct === null ? '–' : `${row.high_pct > 0 ? '+' : ''}${row.high_pct}%`;
+    return `
+      <tr>
+        <td>${escapeHtml(row.label)}</td>
+        <td class="${lowClass}">${lowText}</td>
+        <td>${formatNumber(row.baseline_value)} ${escapeHtml(row.unit)}</td>
+        <td class="${highClass}">${highText}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('sensitivityModalOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function initSensitivityModalClose() {
+  const overlay = document.getElementById('sensitivityModalOverlay');
+  const closeBtn = document.getElementById('sensitivityModalClose');
+  if (!overlay || !closeBtn) return;
+  const close = () => { overlay.hidden = true; document.body.style.overflow = ''; };
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
+
+function renderConfidenceBadge(conf) {
+  const dot = document.getElementById('confidenceDot');
+  const label = document.getElementById('confidenceLabel');
+  if (!dot || !label || !conf) return;
+
+  label.textContent = `${conf.overall_confidence}% Confidence`;
+  dot.className = 'confidence-dot';
+  if (conf.overall_confidence >= 80) dot.classList.add('good');
+  else if (conf.overall_confidence >= 40) dot.classList.add('warn');
+  else dot.classList.add('bad');
+}
+
+function initConfidenceBadge() {
+  const badge = document.getElementById('confidenceBadge');
+  if (badge) badge.addEventListener('click', openConfidenceModal);
+}
+
+function openConfidenceModal() {
+  if (!state.latestConfidence) return;
+  const conf = state.latestConfidence;
+
+  document.getElementById('confidenceModalTitle').textContent = `${conf.overall_confidence}% Confidence`;
+  document.getElementById('confidenceModalIntro').textContent =
+    conf.overall_confidence >= 80
+      ? "This parameter combination is within the range where the model's simplifying assumptions hold up well."
+      : "This parameter combination pushes past where some of the model's simplifying assumptions hold up -- treat these numbers as a rough trend, not a precise prediction.";
+
+  document.getElementById('confidenceReasonsList').innerHTML =
+    conf.reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+  document.getElementById('confidenceUnaffectedNote').textContent = conf.unaffected_note;
+
+  document.getElementById('confidenceModalOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function initConfidenceModalClose() {
+  const overlay = document.getElementById('confidenceModalOverlay');
+  const closeBtn = document.getElementById('confidenceModalClose');
+  if (!overlay || !closeBtn) return;
+  const close = () => { overlay.hidden = true; document.body.style.overflow = ''; };
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
+
+function initAssumptionsModal() {
+  const btn = document.getElementById('assumptionsBtn');
+  const overlay = document.getElementById('assumptionsModalOverlay');
+  const closeBtn = document.getElementById('assumptionsModalClose');
+  if (!btn || !overlay || !closeBtn) return;
+
+  const open = () => { overlay.hidden = false; document.body.style.overflow = 'hidden'; };
+  const close = () => { overlay.hidden = true; document.body.style.overflow = ''; };
+
+  btn.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
+
+function initEquationModalClose() {
+  const overlay = document.getElementById('equationModalOverlay');
+  const closeBtn = document.getElementById('equationModalClose');
+  if (!overlay || !closeBtn) return;
+  const close = () => { overlay.hidden = true; document.body.style.overflow = ''; };
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) close(); });
+}
+
+
+/* ----------------------------------------------------------
    Graphs (Chart.js) — created once, updated in place on every
    simulate response so they animate smoothly rather than
    rebuilding from scratch each time. Colors now match the
@@ -556,18 +981,30 @@ function initCharts() {
     return new Chart(ctx, {
       type: 'line',
       data: {
-        datasets: [{
-          label,
-          data: [],
-          borderColor: color,
-          backgroundColor: `${color}22`,
-          borderWidth: 2,
-          pointRadius: 0,
-          pointHoverRadius: 5,
-          pointHoverBackgroundColor: color,
-          fill: true,
-          tension: 0.25,
-        }],
+        datasets: [
+          {
+            label,
+            data: [],
+            borderColor: color,
+            backgroundColor: `${color}22`,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: color,
+            fill: true,
+            tension: 0.25,
+          },
+          {
+            label: 'Current setting',
+            data: [],
+            showLine: false,
+            pointRadius: 6,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#f5f6f7',
+            pointBorderColor: color,
+            pointBorderWidth: 2,
+          },
+        ],
       },
       options: commonOptions(xLabel, yLabel),
     });
@@ -581,15 +1018,35 @@ function initCharts() {
 
 function renderGraphs(graphs) {
   if (!graphs) return;
-  updateChart(state.charts.downforceSpeed, graphs.downforce_vs_speed);
-  updateChart(state.charts.dragSpeed, graphs.drag_vs_speed);
-  updateChart(state.charts.wingDownforce, graphs.wing_angle_vs_downforce);
-  updateChart(state.charts.wingDrag, graphs.wing_angle_vs_drag);
+  updateChart(state.charts.downforceSpeed, graphs.downforce_vs_speed, state.params.vehicle_speed);
+  updateChart(state.charts.dragSpeed, graphs.drag_vs_speed, state.params.vehicle_speed);
+  updateChart(state.charts.wingDownforce, graphs.wing_angle_vs_downforce, state.params.front_wing_angle);
+  updateChart(state.charts.wingDrag, graphs.wing_angle_vs_drag, state.params.front_wing_angle);
 }
 
-function updateChart(chart, points) {
+/* ----------------------------------------------------------
+   Finds the graph data point closest to a given x -- used to
+   place the "current setting" marker exactly ON the curve
+   (never floating off it), even when the real parameter value
+   falls between two plotted steps (e.g. speed=205 when the
+   graph only has points every 10).
+---------------------------------------------------------- */
+function findNearestPoint(points, targetX) {
+  if (!points || points.length === 0) return null;
+  return points.reduce((closest, p) =>
+    Math.abs(p.x - targetX) < Math.abs(closest.x - targetX) ? p : closest
+  );
+}
+
+function updateChart(chart, points, targetX) {
   if (!chart || !points) return;
   chart.data.datasets[0].data = points;
+
+  if (targetX !== undefined && targetX !== null) {
+    const marker = findNearestPoint(points, targetX);
+    chart.data.datasets[1].data = marker ? [marker] : [];
+  }
+
   chart.update('none');
 }
 

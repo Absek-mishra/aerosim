@@ -1185,9 +1185,261 @@ def _coerce_floats(
 
 
     return clean
+
+
+
 # ------------------------------------------------------------
 # SIMULATION API
 # ------------------------------------------------------------
+
+def build_equation_transparency(params, constants, results):
+    """
+    Builds the 'show your work' data for the Equation Transparency panel:
+    for each output metric, the exact formula plus every variable's REAL
+    current value, so the number can be verified by hand, not just trusted.
+
+    Deliberately re-uses relative_airflow_speed_ms() and
+    compute_coefficients() — the same functions compute_results() calls
+    internally — rather than recomputing the physics a second, separate
+    way. That guarantees the numbers shown here can never drift from the
+    numbers actually used to produce "outputs".
+    """
+
+    front = params["front_wing_angle"]
+    rear = params["rear_wing_angle"]
+    ride = params["ride_height"]
+    speed = params["vehicle_speed"]
+    wind = params["wind_speed"]
+    direction = params["wind_direction"]
+
+    v_eff = relative_airflow_speed_ms(speed, wind, direction)
+    rho = constants["air_density_kg_m3"]
+    area = constants["frontal_area_m2"]
+    cl, cd = compute_coefficients(front, rear, ride, constants)
+
+    v_eff_r = round(v_eff, 2)
+    cl_r = round(cl, 3)
+    cd_r = round(cd, 3)
+
+    return {
+        "downforce": {
+            "formula": "F_d = \u00bd \u00b7 \u03c1 \u00b7 v\u00b2 \u00b7 A \u00b7 C_L",
+            "variables": [
+                {"symbol": "\u03c1", "label": "Air density", "value": rho, "unit": "kg/m\u00b3"},
+                {"symbol": "v", "label": "Relative airflow speed", "value": v_eff_r, "unit": "m/s"},
+                {"symbol": "A", "label": "Frontal area", "value": area, "unit": "m\u00b2"},
+                {"symbol": "C_L", "label": "Total lift coefficient", "value": cl_r, "unit": "\u2013"},
+            ],
+            "result_label": "Downforce", "result_value": results["downforce_n"], "result_unit": "N",
+        },
+        "drag": {
+            "formula": "F_D = \u00bd \u00b7 \u03c1 \u00b7 v\u00b2 \u00b7 A \u00b7 C_D",
+            "variables": [
+                {"symbol": "\u03c1", "label": "Air density", "value": rho, "unit": "kg/m\u00b3"},
+                {"symbol": "v", "label": "Relative airflow speed", "value": v_eff_r, "unit": "m/s"},
+                {"symbol": "A", "label": "Frontal area", "value": area, "unit": "m\u00b2"},
+                {"symbol": "C_D", "label": "Total drag coefficient", "value": cd_r, "unit": "\u2013"},
+            ],
+            "result_label": "Drag", "result_value": results["drag_n"], "result_unit": "N",
+        },
+        "lift": {
+            "formula": "F_L = \u00bd \u00b7 \u03c1 \u00b7 v\u00b2 \u00b7 A \u00b7 C_L(body)",
+            "variables": [
+                {"symbol": "\u03c1", "label": "Air density", "value": rho, "unit": "kg/m\u00b3"},
+                {"symbol": "v", "label": "Relative airflow speed", "value": v_eff_r, "unit": "m/s"},
+                {"symbol": "A", "label": "Frontal area", "value": area, "unit": "m\u00b2"},
+                {"symbol": "C_L(body)", "label": "Body lift coefficient", "value": constants["body_lift_coefficient"], "unit": "\u2013"},
+            ],
+            "result_label": "Lift", "result_value": results["lift_n"], "result_unit": "N",
+        },
+        "top_speed": {
+            "formula": "v_top = \u221b(P / (\u00bd \u00b7 \u03c1 \u00b7 A \u00b7 C_D))",
+            "variables": [
+                {"symbol": "P", "label": "Engine power", "value": constants["engine_power_watts"], "unit": "W"},
+                {"symbol": "\u03c1", "label": "Air density", "value": rho, "unit": "kg/m\u00b3"},
+                {"symbol": "A", "label": "Frontal area", "value": area, "unit": "m\u00b2"},
+                {"symbol": "C_D", "label": "Total drag coefficient", "value": cd_r, "unit": "\u2013"},
+            ],
+            "result_label": "Estimated Top Speed", "result_value": results["top_speed_kmh"], "result_unit": "km/h",
+        },
+        "cornering": {
+            "formula": "a_lat = \u03bc \u00b7 (m\u00b7g + F_d) / (m\u00b7g)",
+            "variables": [
+                {"symbol": "\u03bc", "label": "Tyre friction coefficient", "value": constants["tire_friction_coefficient"], "unit": "\u2013"},
+                {"symbol": "m", "label": "Car mass", "value": constants["car_mass_kg"], "unit": "kg"},
+                {"symbol": "g", "label": "Gravitational acceleration", "value": constants["gravity_m_s2"], "unit": "m/s\u00b2"},
+                {"symbol": "F_d", "label": "Downforce (computed above)", "value": results["downforce_n"], "unit": "N"},
+            ],
+            "result_label": "Cornering Performance", "result_value": results["cornering_g"], "result_unit": "g",
+        },
+        "efficiency": {
+            "formula": "L/D = F_d / F_D",
+            "variables": [
+                {"symbol": "F_d", "label": "Downforce", "value": results["downforce_n"], "unit": "N"},
+                {"symbol": "F_D", "label": "Drag", "value": results["drag_n"], "unit": "N"},
+            ],
+            "result_label": "Aerodynamic Efficiency", "result_value": results["efficiency"], "result_unit": "L/D",
+        },
+    }
+
+def confidence_score_high_risk(value, safe_max, danger_max, floor=15):
+    """Full confidence up to safe_max, degrading linearly down to `floor`
+    by danger_max. Used for parameters where going TOO HIGH is what makes
+    the model's assumptions weaker."""
+    if value <= safe_max:
+        return 100
+    if value >= danger_max:
+        return floor
+    span = danger_max - safe_max
+    progress = (value - safe_max) / span
+    return round(100 - progress * (100 - floor))
+
+
+def confidence_score_low_risk(value, safe_min, danger_min, floor=15):
+    """Mirror version: full confidence at/above safe_min, degrading as the
+    value drops toward danger_min. Used for parameters where going TOO LOW
+    is what makes the model's assumptions weaker."""
+    if value >= safe_min:
+        return 100
+    if value <= danger_min:
+        return floor
+    span = safe_min - danger_min
+    progress = (safe_min - value) / span
+    return round(100 - progress * (100 - floor))
+
+
+def build_confidence_indicator(params):
+    """
+    Flags when a parameter combination pushes past where this simplified
+    model's own assumptions hold up -- NOT a generic 'far from default is
+    scary' heuristic. Only 3 of the 6 parameters get a real penalty here,
+    because only 3 of them have an actual formula-level reason to:
+      - front/rear wing angle: the model's lift/drag coefficients scale
+        LINEARLY with angle forever; real wings stall at high angle of
+        attack, which this model can't represent.
+      - ride height: the model's ground-effect term is smooth and
+        continuous; real cars risk a sudden, nonlinear "bottoming out" /
+        porpoising failure at very low ride height, which this model
+        can't represent either.
+    Vehicle speed and wind speed/direction are deliberately NOT flagged --
+    nothing in their formulas degrades at the slider's extremes.
+    """
+    fw_conf = confidence_score_high_risk(params["front_wing_angle"], 28, 40)
+    rw_conf = confidence_score_high_risk(params["rear_wing_angle"], 30, 40)
+    rh_conf = confidence_score_low_risk(params["ride_height"], 22, 15)
+
+    scores = {
+        "front_wing_angle": fw_conf,
+        "rear_wing_angle": rw_conf,
+        "ride_height": rh_conf,
+    }
+    overall = min(scores.values())
+
+    reasons = []
+    if fw_conf < 100:
+        reasons.append("Front wing angle is high enough that a real wing would likely be stalling (losing effectiveness), which this simplified linear model doesn't capture.")
+    if rw_conf < 100:
+        reasons.append("Rear wing angle is high enough that a real wing would likely be stalling, which this simplified linear model doesn't capture.")
+    if rh_conf < 100:
+        reasons.append("Ride height is low enough that a real car would risk bottoming out or porpoising -- a sudden, nonlinear effect this smooth formula doesn't model.")
+    if not reasons:
+        reasons.append("All parameters are within the range where the model's simplifying assumptions (linear wing response, smooth ground effect) hold up reasonably well.")
+
+    return {
+        "overall_confidence": overall,
+        "scores": scores,
+        "reasons": reasons,
+        "unaffected_note": "Vehicle speed, wind speed, and wind direction don't reduce confidence at any point on their sliders -- the underlying formulas stay equally valid across their full range.",
+    }
+
+
+def build_sensitivity_analysis(params, constants, target_param, param_meta, baseline_results):
+    """
+    Computes how much each of the 6 outputs would change if `target_param`
+    were nudged away from its current value, holding every other parameter
+    exactly where it is -- a classic one-variable-at-a-time sensitivity
+    analysis: "how much does THIS specific parameter matter, right now,
+    from where I currently am?"
+
+    Two things this deliberately handles correctly rather than naively:
+
+    1. A literal 10% step breaks down when the current value is 0 (10% of
+       0 is 0, showing zero sensitivity even though the parameter clearly
+       matters once nonzero) -- falls back to 5% of the parameter's own
+       slider range instead, whenever the current value is 0.
+
+    2. wind_direction is CIRCULAR (0 deg and 359 deg are nearly the same
+       real direction, not opposite ends of a range). Taking "10% of the
+       angle's numeric value" is not physically meaningful for it -- 10%
+       of 355 deg is a huge 35.5 deg step, while 10% of 5 deg is a tiny
+       0.5 deg step, even though 355 deg and 5 deg represent almost the
+       same direction. wind_direction therefore always uses a fixed 15
+       degree step with wraparound, instead of the percentage-based
+       approach used for the other 5 (genuinely linear) parameters.
+    """
+    if target_param not in params or target_param not in param_meta:
+        return None
+
+    meta = param_meta[target_param]
+    current_value = params[target_param]
+    min_val, max_val = meta["min"], meta["max"]
+
+    if target_param == "wind_direction":
+        step = 15
+        low_value = (current_value - step) % 360
+        high_value = (current_value + step) % 360
+    else:
+        fallback_step = (max_val - min_val) * 0.05
+        step = abs(current_value) * 0.10
+        if step < 1e-9:
+            step = fallback_step
+        low_value = max(min_val, current_value - step)
+        high_value = min(max_val, current_value + step)
+
+    def results_with_override(value):
+        overridden = dict(params)
+        overridden[target_param] = value
+        return compute_results(overridden, constants)
+
+    low_results = results_with_override(low_value)
+    high_results = results_with_override(high_value)
+
+    output_keys = [
+        ("downforce_n", "Downforce", "N"),
+        ("drag_n", "Drag", "N"),
+        ("lift_n", "Lift", "N"),
+        ("top_speed_kmh", "Est. Top Speed", "km/h"),
+        ("cornering_g", "Cornering Performance", "g"),
+        ("efficiency", "Aerodynamic Efficiency", "L/D"),
+    ]
+
+    def pct_change(new_val, old_val):
+        if old_val == 0:
+            return None
+        return round(((new_val - old_val) / abs(old_val)) * 100, 1)
+
+    rows = []
+    for key, label, unit in output_keys:
+        rows.append({
+            "label": label,
+            "unit": unit,
+            "baseline_value": baseline_results[key],
+            "low_value": low_results[key],
+            "low_pct": pct_change(low_results[key], baseline_results[key]),
+            "high_value": high_results[key],
+            "high_pct": pct_change(high_results[key], baseline_results[key]),
+        })
+
+    return {
+        "parameter": target_param,
+        "parameter_label": meta["label"],
+        "current_value": current_value,
+        "low_value": round(low_value, 2),
+        "high_value": round(high_value, 2),
+        "rows": rows,
+    }
+
+
 
 @app.route(
     "/api/sim/simulate",
@@ -1265,6 +1517,26 @@ def simulate():
             sim_data
         )
 
+    equations = build_equation_transparency(
+        params,
+        constants,
+        results
+    )
+
+    confidence = build_confidence_indicator(
+        params
+    )
+
+    sensitivity_target = changed_param if changed_param else "front_wing_angle"
+
+    sensitivity = build_sensitivity_analysis(
+        params,
+        constants,
+        sensitivity_target,
+        sim_data["parameters"],
+        results
+    )
+
     return jsonify({
 
         "outputs":
@@ -1277,7 +1549,16 @@ def simulate():
             explanation,
 
         "result_summary":
-            summary
+            summary,
+
+        "equations":
+            equations,
+
+        "confidence":
+            confidence,
+
+        "sensitivity":
+            sensitivity
 
     })
 

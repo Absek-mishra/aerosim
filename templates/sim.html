@@ -55,6 +55,8 @@ Sim · HTML
   <aside class="control-panel" id="controlPanel" aria-label="Simulation parameters">
     <div class="panel-heading">
       <span class="panel-title">Control Panel</span>
+      <div class="panel-heading-actions">
+      <button class="save-setup-btn" id="saveSetupBtn" title="Save the current parameter setup" type="button">💾 Save</button>
       <button class="reset-btn" id="resetBtn" title="Reset all parameters to default">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M21 12a9 9 0 1 1-3-6.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -62,6 +64,7 @@ Sim · HTML
         </svg>
         Reset
       </button>
+      </div>
     </div>
  
     <div class="controls-scroll" id="controlsScroll">
@@ -106,9 +109,12 @@ Sim · HTML
     <div class="sim-main-top">
       <!-- Center simulation area -->
       <section class="sim-stage" aria-label="Live airflow simulation">
-        <div class="stage-header">
+       <div class="stage-header">
           <span class="stage-title">Live Airflow Visualization</span>
-          <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow</span>
+          <div class="stage-header-right">
+            <button class="assumptions-btn" id="assumptionsBtn">⚠ Model Assumptions &amp; Limitations</button>
+            <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow</span>
+          </div>
         </div>
         <canvas id="airflowCanvas" width="760" height="420"></canvas>
         <div class="stage-legend">
@@ -122,39 +128,69 @@ Sim · HTML
       <aside class="output-panel" aria-label="Live calculated outputs">
         <div class="panel-heading">
           <span class="panel-title">Live Outputs</span>
-          <span class="live-dot" aria-hidden="true"></span>
+          <div class="panel-heading-right">
+            <button class="confidence-badge" id="confidenceBadge" type="button">
+              <span class="confidence-dot" id="confidenceDot"></span>
+              <span id="confidenceLabel">–</span>
+            </button>
+            <span class="live-dot" aria-hidden="true"></span>
+          </div>
         </div>
  
         <div class="output-grid">
           <div class="output-card">
             <span class="output-label">Downforce</span>
-            <span class="output-value" id="outDownforce">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outDownforce">–</span>
+              <span class="output-delta" id="outDownforceDelta" hidden></span>
+            </div>
             <span class="output-unit">N</span>
+            <button class="output-equation-btn" data-metric="downforce">ƒ(x) Show formula</button>
           </div>
           <div class="output-card">
             <span class="output-label">Drag</span>
-            <span class="output-value" id="outDrag">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outDrag">–</span>
+              <span class="output-delta" id="outDragDelta" hidden></span>
+            </div>
             <span class="output-unit">N</span>
+            <button class="output-equation-btn" data-metric="drag">ƒ(x) Show formula</button>
           </div>
           <div class="output-card">
             <span class="output-label">Lift</span>
-            <span class="output-value" id="outLift">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outLift">–</span>
+              <span class="output-delta" id="outLiftDelta" hidden></span>
+            </div>
             <span class="output-unit">N</span>
+            <button class="output-equation-btn" data-metric="lift">ƒ(x) Show formula</button>
           </div>
           <div class="output-card">
             <span class="output-label">Est. Top Speed</span>
-            <span class="output-value" id="outTopSpeed">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outTopSpeed">–</span>
+              <span class="output-delta" id="outTopSpeedDelta" hidden></span>
+            </div>
             <span class="output-unit">km/h</span>
+            <button class="output-equation-btn" data-metric="top_speed">ƒ(x) Show formula</button>
           </div>
           <div class="output-card">
             <span class="output-label">Cornering Performance</span>
-            <span class="output-value" id="outCornering">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outCornering">–</span>
+              <span class="output-delta" id="outCorneringDelta" hidden></span>
+            </div>
             <span class="output-unit">g</span>
+            <button class="output-equation-btn" data-metric="cornering">ƒ(x) Show formula</button>
           </div>
           <div class="output-card">
             <span class="output-label">Aero Efficiency</span>
-            <span class="output-value" id="outEfficiency">–</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outEfficiency">–</span>
+              <span class="output-delta" id="outEfficiencyDelta" hidden></span>
+            </div>
             <span class="output-unit">L/D</span>
+            <button class="output-equation-btn" data-metric="efficiency">ƒ(x) Show formula</button>
           </div>
         </div>
  
@@ -164,6 +200,7 @@ Sim · HTML
           <p class="explanation-text" id="explanationText">
             Move a slider on the left and this panel will explain, in plain language, why the outputs changed the way they did.
           </p>
+          <button class="sensitivity-btn" id="sensitivityBtn" hidden>📊 Sensitivity Analysis</button>
         </div>
  
         <!-- Result summary -->
@@ -189,16 +226,32 @@ Sim · HTML
       <div class="graph-card">
         <span class="graph-title">Wing Angle vs Downforce</span>
         <canvas id="graphWingDownforce" height="200"></canvas>
+        <p class="graph-caption">Assumes Front = Rear wing angle; marker shown at your Front Wing Angle.</p>
       </div>
       <div class="graph-card">
         <span class="graph-title">Wing Angle vs Drag</span>
         <canvas id="graphWingDrag" height="200"></canvas>
+        <p class="graph-caption">Assumes Front = Rear wing angle; marker shown at your Front Wing Angle.</p>
       </div>
     </section>
- 
+
+    <!-- ============ SAVED SETUPS SECTION ============ -->
+    <section class="saved-setups-section" aria-label="Saved setups">
+      <div class="saved-setups-header">
+        <span class="saved-setups-title">Saved Setups</span>
+        <button class="compare-setups-btn" id="compareSetupsBtn" type="button" hidden>⇄ Compare Selected</button>
+      </div>
+      <p class="saved-setups-empty" id="savedSetupsEmpty">
+        No setups saved yet. Click "💾 Save" in the Control Panel to save your current configuration, then come back here to compare it against a future change.
+      </p>
+      <div class="saved-setups-list" id="savedSetupsList"></div>
+    </section>
+
   </div>
 </div>
  
+
+
 <!-- ===================== FOOTER ===================== -->
 <footer class="site-footer">
   <span class="footer-item">© <span id="footerYear"></span> AeroSim Project</span>
@@ -207,7 +260,140 @@ Sim · HTML
   <span class="footer-sep">|</span>
   <span class="footer-item">v<span id="footerVersion">1.1.0</span></span>
 </footer>
- 
+
+<!-- ===================== COMPARE SETUPS MODAL ===================== -->
+<div class="modal-overlay" id="compareModalOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="compareModalHeading">
+    <button class="modal-close" id="compareModalClose" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <span class="modal-category">SETUP COMPARISON</span>
+      <h2 class="modal-title" id="compareModalHeading">
+        <span id="compareModalTitleA">A</span>
+        <span class="compare-vs">vs</span>
+        <span id="compareModalTitleB">B</span>
+      </h2>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Parameters</div>
+        <table class="compare-table">
+          <thead><tr><th>Parameter</th><th id="compareParamsHeaderA">A</th><th id="compareParamsHeaderB">B</th></tr></thead>
+          <tbody id="compareParamsBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Outputs</div>
+        <table class="compare-table">
+          <thead><tr><th>Output</th><th id="compareOutputsHeaderA">A</th><th id="compareOutputsHeaderB">B</th><th>Change</th></tr></thead>
+          <tbody id="compareOutputsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== SENSITIVITY ANALYSIS MODAL ===================== -->
+<div class="modal-overlay" id="sensitivityModalOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="sensitivityModalTitle">
+    <button class="modal-close" id="sensitivityModalClose" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <span class="modal-category">SENSITIVITY ANALYSIS</span>
+      <h2 class="modal-title" id="sensitivityModalTitle">–</h2>
+      <p class="modal-intro" id="sensitivityModalIntro"></p>
+    </div>
+    <div class="modal-body">
+      <table class="sensitivity-table" id="sensitivityTable">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th id="sensitivityLowHeader">–</th>
+            <th>Current</th>
+            <th id="sensitivityHighHeader">–</th>
+          </tr>
+        </thead>
+        <tbody id="sensitivityTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== CONFIDENCE MODAL ===================== -->
+<div class="modal-overlay" id="confidenceModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confidenceModalTitle">
+    <button class="modal-close" id="confidenceModalClose" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <span class="modal-category">MODEL CONFIDENCE</span>
+      <h2 class="modal-title" id="confidenceModalTitle">– % Confidence</h2>
+      <p class="modal-intro" id="confidenceModalIntro"></p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Why</div>
+        <ul class="assumption-list" id="confidenceReasonsList"></ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Note</div>
+        <p class="confidence-note-text" id="confidenceUnaffectedNote"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== ASSUMPTIONS & LIMITATIONS MODAL ===================== -->
+<div class="modal-overlay" id="assumptionsModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="assumptionsModalTitle">
+    <button class="modal-close" id="assumptionsModalClose" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <span class="modal-category">MODEL TRANSPARENCY</span>
+      <h2 class="modal-title" id="assumptionsModalTitle">Assumptions &amp; Limitations</h2>
+      <p class="modal-intro">This simulator is a physics-based educational model — not a CFD replacement. Here's exactly what it assumes, and what it can't show you.</p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Assumptions</div>
+        <ul class="assumption-list">
+          <li>Air density is held constant — no altitude, temperature, or weather effects</li>
+          <li>The car travels in a straight line — no cornering angle or side-slip is modeled</li>
+          <li>Wing downforce and drag scale in a straight line with wing angle — real wings can "stall" and lose effectiveness at extreme angles, which isn't modeled here</li>
+          <li>Ground effect strengthens smoothly as ride height drops — the sudden bouncing instability real cars can hit at very low ride height ("porpoising") isn't modeled</li>
+          <li>Tyre grip is one fixed number — no tyre temperature, wear, or compound differences</li>
+          <li>Every number is calculated at a steady, constant speed — there's no acceleration, braking, or lap-time simulation over time</li>
+          <li>Wind direction only affects airflow as a headwind/tailwind component — a pure sideways crosswind is treated as having zero effect here, even though it would affect a real car's handling</li>
+        </ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Limitations</div>
+        <ul class="assumption-list">
+          <li>This is not CFD — there's no real fluid simulation, so it can't show pressure maps, turbulence, or exactly where airflow separates from a surface</li>
+          <li>The specific numbers are illustrative, not validated against a real F1 car's published data — they're tuned to be in a realistic ballpark, not to match any specific real car or season</li>
+          <li>The coefficients used (how much downforce a degree of wing angle adds, for example) are simplified estimates, not measured from wind-tunnel testing</li>
+          <li>Only one car "model" exists — there's no way to compare different chassis concepts or eras</li>
+          <li>There's no real track — Cornering Performance is a single steady-state grip number, not a lap-time prediction around an actual circuit</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EQUATION TRANSPARENCY MODAL ===================== -->
+
+<!-- ===================== EQUATION TRANSPARENCY MODAL ===================== -->
+<div class="modal-overlay" id="equationModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="equationModalTitle">
+    <button class="modal-close" id="equationModalClose" aria-label="Close">&times;</button>
+    <div class="modal-header">
+      <span class="modal-category">EQUATION TRANSPARENCY</span>
+      <h2 class="modal-title" id="equationModalTitle"></h2>
+      <p class="modal-formula" id="equationModalFormula"></p>
+    </div>
+    <div class="modal-body" id="equationModalBody"></div>
+  </div>
+</div>
+
+
 <!-- Slider template used by sim.js when building the standard controls -->
 <template id="sliderTemplate">
   <div class="control-group">

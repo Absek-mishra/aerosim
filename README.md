@@ -147,29 +147,64 @@ install outside a virtual environment — omit it if you're using a venv.)
 
 ---
 
-## Roadmap
+## Version History
 
-**Completed (current version):**
-- All six pages, fully working end-to-end
-- Category-organized browsing (Formula & Concepts + Learn), with a
+### v1.1 — Simulator engineering-credibility upgrade
+
+Every change in this version was made to the **Simulator page only**
+(`app.py`, `templates/sim.html`, `static/css/sim.css`, `static/js/sim.js`).
+Dashboard, Formula & Concepts, Learn, Feedback, and About are **unchanged**
+from v1.0.
+
+- **Equation transparency panel** — a "Show formula" button on every
+  output reveals the exact formula plus the real, live input values
+  currently plugged into it, so every number can be checked by hand,
+  not just trusted
+- **Assumptions & Limitations** — an in-app disclosure of exactly what
+  the physics model assumes (constant air density, linear wing
+  response, no tyre degradation, etc.) and what it can't show you,
+  instead of a generic disclaimer
+- **Model confidence indicator** — flags when a parameter combination
+  (extreme wing angles, very low ride height) pushes past where this
+  simplified model's own assumptions hold up, and explains exactly why
+  — deliberately does *not* penalize speed/wind, since nothing in
+  those formulas actually degrades at their extremes
+- **Sensitivity analysis** — shows how much each output would change
+  if the parameter you just adjusted were nudged further, holding
+  everything else fixed
+- **Graph current-value markers** — every performance graph now marks
+  exactly where your current setup sits on its curve
+- **Save Setup / Compare** — save named parameter setups in the
+  browser (no account needed) and compare two of them side by side,
+  parameters and outputs, with automatic percentage deltas. Currently
+  a strict two-setup (A/B) comparison — see Roadmap below
+- **Output panel contrast fix** — labels/units were failing WCAG AA
+  contrast (2.34:1); now pass at 4.62:1. Panels also gained a real
+  shadow and a brighter border so they visually separate from the
+  page background instead of blending into it
+
+### v1.0 — Initial complete release
+
+- All six pages built end-to-end: Dashboard, Formula & Concepts,
+  Simulator, Learn, Feedback, About
+- Category-organized browsing (Formula & Concepts + Learn) with a
   Difficulty filter and cross-page deep links
 - Parameter-specific engineering explanations tied to whichever slider
   actually changed
-- Canvas airflow visualization with a detailed car silhouette, tyre
-  contact patches, and suspension travel that respond to real computed
-  downforce
-- SQLite-backed feedback system with full validation
+- Canvas airflow visualization with a car silhouette, tyre contact
+  patches, and suspension travel responding to real computed downforce
+- SQLite-backed feedback system with full client- and server-side
+  validation
+- Unified carbon-black / racing-red visual identity across all six
+  pages
 
-**In progress:**
-- Equation transparency panel (showing the formula + live input values
-  behind each output)
-- Assumptions & limitations disclosure in the Simulator itself
-- A confidence indicator for parameter combinations outside realistic
-  ranges
-- Sensitivity analysis (± parameter change → % change in each output)
-- Save Setup / Compare Two Setups (browser-based, no account required)
+---
 
-**Future versions:**
+## Roadmap
+
+**Planned for future versions:**
+- Extend Compare from a strict 2-setup A/B view to comparing 3 or more
+  saved setups at once
 - Air density, temperature, and humidity effects
 - Suspension and tyre degradation modelling
 - CFD-inspired airflow visualization

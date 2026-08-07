@@ -258,10 +258,10 @@
     "difficulty": "Intermediate",
     "intro": "Cornering performance is how quickly a car can change direction, driven by a mix of mechanical tyre grip and aerodynamic downforce.",
     "icon": "corner",
-    "related_formula_id": "weight-transfer",
+    "related_formula_id": "cornering-grip",
     "simulator_param": "front_wing_angle",
     "learn_more": {
-      "full_explanation": "The fastest speed a car can take through a corner depends on how much total sideways grip the tyres can generate — which comes from a mix of the car's weight, its downforce, and the tyre's own grip level.",
+      "full_explanation": "The fastest speed a car can take through a corner depends on how much total sideways grip the tyres can generate — which comes from a mix of the car's weight, its downforce, and the tyre's own grip level. Track conditions matter too: switching the simulator's Weather Condition to Wet noticeably lowers available grip, the same way a rain-soaked corner forces a real driver to slow down.",
       "f1_application": "F1 cars can pull over 4-5 times their own weight in sideways force through fast corners, largely thanks to downforce adding grip beyond what weight alone would give.",
       "why_important": "Since most tracks are dominated by corners rather than straights, cornering performance is often the single biggest factor in overall lap time.",
       "advantages": "Strong cornering performance helps almost the whole lap, not just the corners themselves, since it also affects how fast the car exits onto the next straight.",
@@ -305,6 +305,27 @@
       "interesting_facts": "The feathers on the tail of an arrow exist for exactly the same reason F1 cars need the right aero balance — to keep things stable in flight (or on track)."
     }
   },
+
+  {
+    "id": "air-density",
+    "name": "Air Density",
+    "category": "Basics of Aerodynamics",
+    "difficulty": "Beginner",
+    "intro": "Air density is how tightly packed air molecules are. Hot or humid air is less dense; cold, dry air is more dense — and since every force in this simulator starts with air density, this one number quietly scales everything else.",
+    "icon": "wind",
+    "related_formula_id": "air-density",
+    "simulator_param": "temperature",
+    "learn_more": {
+      "full_explanation": "Warm air molecules move faster and spread further apart, so a given volume of hot air holds less mass than the same volume of cold air — lower density. Humidity has a smaller but real effect too: water vapor is lighter than the nitrogen and oxygen it displaces, so humid air is very slightly less dense than dry air at the same temperature.",
+      "f1_application": "The exact same wing angle and ride height make measurably different downforce on a cold, dry morning versus a hot, humid afternoon — purely because the air itself has changed.",
+      "why_important": "Air density sits at the front of every force formula in this simulator (F = ½ρv²AC), so it scales downforce, drag, and lift all at once, without anything about the car itself changing.",
+      "advantages": "Understanding this lets you separate 'the car's setup changed' from 'the weather changed' when comparing two different simulation runs.",
+      "disadvantages": "It's an easy thing to overlook, since nothing about the car looks different — the effect is invisible unless you're specifically tracking temperature and humidity.",
+      "interesting_facts": "This is also why baseballs and golf balls really do fly further on hot, humid days — less dense air means less drag slowing the ball down."
+    }
+  },
+
+
   {
     "id": "bernoulli-principle",
     "name": "Bernoulli Principle",

@@ -144,10 +144,6 @@
         <span class="roadmap-version">V2</span>
         <ul>{% for item in data.roadmap.version_2 %}<li>{{ item }}</li>{% endfor %}</ul>
       </div>
-      <div class="roadmap-stage">
-        <span class="roadmap-version">V3</span>
-        <ul>{% for item in data.roadmap.version_3 %}<li>{{ item }}</li>{% endfor %}</ul>
-      </div>
     </div>
   </section>
 
@@ -162,6 +158,21 @@
       <div class="developer-detail"><span class="detail-label">Interest in Aerodynamics &amp; Vehicle Performance</span><p>{{ data.developer.interest_in_aero }}</p></div>
       <div class="developer-detail"><span class="detail-label">Future Goals</span><p>{{ data.developer.future_goals }}</p></div>
     </div>
+  </section>
+
+  <!-- Related Projects -->
+  <section class="content-section reveal">
+    <h2>Other Projects</h2>
+    {% for project in data.related_projects %}
+    <div class="developer-card">
+      <span class="developer-name">{{ project.name }}</span>
+      <div class="developer-detail"><p>{{ project.tagline }}</p></div>
+      <div class="developer-detail"><span class="detail-label">Shared With AeroSim</span><p>{{ project.connection }}</p></div>
+      <div class="contact-row" style="margin-top:14px;">
+        <a href="{{ project.url }}" class="contact-chip" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+    {% endfor %}
   </section>
 
   <!-- Contact -->

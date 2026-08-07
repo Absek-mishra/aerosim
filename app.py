@@ -519,19 +519,21 @@ def simulate():
         silent=True
     ) or {}
 
+    incoming_params = body.get("params", {})
+
     params = {
 
         **defaults,
 
         **_coerce_floats(
-            body.get(
-                "params",
-                {}
-            ),
+            incoming_params,
             defaults
         )
 
     }
+
+    raw_weather = incoming_params.get("weather", "dry")
+    params["weather"] = raw_weather if raw_weather in ("dry", "wet") else "dry"
 
     results = compute_results(
         params,
@@ -562,6 +564,9 @@ def simulate():
 
         }
 
+        raw_previous_weather = previous_params_raw.get("weather", "dry")
+        previous_params["weather"] = raw_previous_weather if raw_previous_weather in ("dry", "wet") else "dry"
+
         previous_results = compute_results(
             previous_params,
             constants
@@ -572,12 +577,14 @@ def simulate():
             results
         )
 
-        explanation = generate_explanation(
-            changed_param,
-            previous_params,
-            params,
-            sim_data
-        )
+        explanation = None
+        if changed_param and changed_param in sim_data["parameters"]:
+            explanation = generate_explanation(
+                changed_param,
+                previous_params,
+                params,
+                sim_data
+            )
 
     equations = build_equation_transparency(
         params,

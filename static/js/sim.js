@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initFooterMeta();
   await loadConfig();
   buildStandardControls();
+  initWeatherControl();
   loadFormulaPreset();
   syncControlsFromState();
   initWindDirectionControl();
@@ -156,6 +157,15 @@ function loadFormulaPreset() {
 
     track_coordinates: {
         track_length: 5000
+    },
+
+    air_density_demo: {
+        temperature: 40,
+        humidity: 80
+    },
+
+    cornering_grip_demo: {
+        weather: 'wet'
     }
 
 };
@@ -208,7 +218,22 @@ async function loadConfig() {
   Object.entries(state.parameterMeta).forEach(([id, meta]) => {
     state.params[id] = meta.default;
   });
+  state.params.weather = 'dry';
   state.previousParams = { ...state.params };
+}
+
+/* ----------------------------------------------------------
+   Weather — a plain dropdown, not part of the auto-generated
+   numeric slider system (it's categorical: dry/wet, not a
+   min/max/step range).
+---------------------------------------------------------- */
+function initWeatherControl() {
+  const select = document.getElementById('weatherSelect');
+  if (!select) return;
+  select.value = state.params.weather;
+  select.addEventListener('change', () => {
+    handleParamChange('weather', select.value);
+  });
 }
 
 /* ----------------------------------------------------------
@@ -289,6 +314,11 @@ function syncControlsFromState() {
   if (windSlider) {
     windSlider.value = state.params.wind_direction;
     windSlider.dispatchEvent(new Event("input"));
+  }
+
+  const weatherSelect = document.getElementById("weatherSelect");
+  if (weatherSelect && state.params.weather) {
+    weatherSelect.value = state.params.weather;
   }
 
 }
@@ -401,6 +431,10 @@ Object.assign(state.params, defaults);
       windSlider.dispatchEvent(new Event('input'));
     }
 
+    state.params.weather = 'dry';
+    const weatherSelect = document.getElementById('weatherSelect');
+    if (weatherSelect) weatherSelect.value = 'dry';
+
     await runSimulation(null);
   });
 }
@@ -494,6 +528,9 @@ function renderOutputs(outputs) {
 
   const relEl = document.getElementById('relativeAirflowValue');
   if (relEl) relEl.textContent = formatNumber(outputs.relative_airflow_kmh);
+
+  const densityEl = document.getElementById('airDensityValue');
+  if (densityEl) densityEl.textContent = outputs.air_density_kg_m3.toFixed(3);
 }
 
 /* ----------------------------------------------------------
@@ -583,6 +620,9 @@ const PARAM_LABELS = {
   vehicle_speed: 'Vehicle Speed',
   wind_speed: 'Wind Speed',
   wind_direction: 'Wind Direction',
+  temperature: 'Temperature',
+  humidity: 'Humidity',
+  weather: 'Weather',
 };
 
 const OUTPUT_LABELS = {
@@ -592,6 +632,8 @@ const OUTPUT_LABELS = {
   top_speed_kmh: ['Est. Top Speed', 'km/h'],
   cornering_g: ['Cornering Performance', 'g'],
   efficiency: ['Aerodynamic Efficiency', 'L/D'],
+  air_density_kg_m3: ['Air Density', 'kg/m\u00b3'],
+  tire_grip_coefficient: ['Tyre Grip Coefficient', '\u2013'],
 };
 
 function loadSavedSetups() {
@@ -641,6 +683,7 @@ function loadSetupIntoControls(id) {
   state.previousParams = { ...state.params };
   Object.keys(state.params).forEach(key => { delete state.params[key]; });
   Object.assign(state.params, setup.params);
+  if (!state.params.weather) state.params.weather = 'dry'; // setups saved before Weather existed
 
   syncControlsFromState();
   runSimulation(null);

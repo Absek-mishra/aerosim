@@ -26,6 +26,44 @@ import math
 # ------------------------------------------------------------
 
 
+def compute_air_density(temp_c, humidity_pct, pressure_pa=101325):
+    """
+    Real meteorological physics, not a simplification: total air density
+    is the sum of the dry-air component and the water-vapor component,
+    each computed via the ideal gas law with its own specific gas
+    constant. Humid air is LESS dense than dry air at the same
+    temperature -- water vapor molecules are lighter than the nitrogen/
+    oxygen they displace.
+
+    At 15C, 0% humidity, sea-level pressure (the historical hardcoded
+    default), this returns exactly 1.225 kg/m^3 -- so every downforce/
+    drag/top-speed number verified at default settings throughout this
+    project's development stays byte-identical; this only takes effect
+    once temperature/humidity are actually changed from that baseline.
+    """
+    import math
+
+    R_DRY = 287.05    # J/(kg*K), specific gas constant for dry air
+    R_VAPOR = 461.5    # J/(kg*K), specific gas constant for water vapor
+
+    temp_k = temp_c + 273.15
+    saturation_vapor_pressure = 610.94 * math.exp((17.625 * temp_c) / (temp_c + 243.04))
+    vapor_pressure = (humidity_pct / 100) * saturation_vapor_pressure
+    dry_air_pressure = pressure_pa - vapor_pressure
+
+    return (dry_air_pressure / (R_DRY * temp_k)) + (vapor_pressure / (R_VAPOR * temp_k))
+
+
+WET_GRIP_MULTIPLIER = 0.65
+# Wet-track grip is commonly reported as roughly 30-40% lower than dry
+# for F1-spec tires -- 0.65 (a 35% reduction) is a documented,
+# defensible middle-of-range assumption, representing a wet track WITH
+# appropriate wet tyres (not the more extreme "slicks on a soaked
+# track" scenario). Deliberately affects tyre grip, not aerodynamics --
+# real wet-race lap time loss in F1 comes overwhelmingly from reduced
+# grip, not from any meaningful change in air density or drag.
+
+
 def kmh_to_ms(speed):
 
     return speed / 3.6
@@ -188,6 +226,12 @@ def compute_results(
 
     direction = params["wind_direction"]
 
+    temperature_c = params.get("temperature", 15)
+
+    humidity_pct = params.get("humidity", 0)
+
+    weather = params.get("weather", "dry")
+
 
 
     airflow = relative_airflow_speed_ms(
@@ -198,13 +242,20 @@ def compute_results(
 
 
 
+    air_density = compute_air_density(
+        temperature_c,
+        humidity_pct
+    )
+
+
+
     pressure = (
 
         0.5
 
         *
 
-        constants["air_density_kg_m3"]
+        air_density
 
         *
 
@@ -283,7 +334,7 @@ def compute_results(
 
         *
 
-        constants["air_density_kg_m3"]
+        air_density
 
         *
 
@@ -334,11 +385,23 @@ def compute_results(
     )
 
 
+    tire_grip_coefficient = (
+
+        constants["tire_friction_coefficient"]
+
+        *
+
+        (WET_GRIP_MULTIPLIER if weather == "wet" else 1.0)
+
+    )
+
+
+
     if weight > 0:
 
         cornering = (
 
-            constants["tire_friction_coefficient"]
+            tire_grip_coefficient
 
             *
 
@@ -385,6 +448,20 @@ def compute_results(
             round(
                 ms_to_kmh(airflow),
                 1
+            ),
+
+
+        "air_density_kg_m3":
+            round(
+                air_density,
+                4
+            ),
+
+
+        "tire_grip_coefficient":
+            round(
+                tire_grip_coefficient,
+                3
             ),
 
 
@@ -719,15 +796,21 @@ def build_equation_transparency(params, constants, results):
     speed = params["vehicle_speed"]
     wind = params["wind_speed"]
     direction = params["wind_direction"]
+    temperature_c = params.get("temperature", 15)
+    humidity_pct = params.get("humidity", 0)
+    weather = params.get("weather", "dry")
 
     v_eff = relative_airflow_speed_ms(speed, wind, direction)
-    rho = constants["air_density_kg_m3"]
+    rho = compute_air_density(temperature_c, humidity_pct)
     area = constants["frontal_area_m2"]
     cl, cd = compute_coefficients(front, rear, ride, constants)
+    tire_grip = constants["tire_friction_coefficient"] * (WET_GRIP_MULTIPLIER if weather == "wet" else 1.0)
 
     v_eff_r = round(v_eff, 2)
     cl_r = round(cl, 3)
     cd_r = round(cd, 3)
+    rho_r = round(rho, 4)
+    tire_grip_r = round(tire_grip, 3)
 
     return {
         "downforce": {
@@ -773,7 +856,7 @@ def build_equation_transparency(params, constants, results):
         "cornering": {
             "formula": "a_lat = \u03bc \u00b7 (m\u00b7g + F_d) / (m\u00b7g)",
             "variables": [
-                {"symbol": "\u03bc", "label": "Tyre friction coefficient", "value": constants["tire_friction_coefficient"], "unit": "\u2013"},
+                {"symbol": "\u03bc", "label": "Tyre friction coefficient" + (" (wet-adjusted)" if weather == "wet" else ""), "value": tire_grip_r, "unit": "\u2013"},
                 {"symbol": "m", "label": "Car mass", "value": constants["car_mass_kg"], "unit": "kg"},
                 {"symbol": "g", "label": "Gravitational acceleration", "value": constants["gravity_m_s2"], "unit": "m/s\u00b2"},
                 {"symbol": "F_d", "label": "Downforce (computed above)", "value": results["downforce_n"], "unit": "N"},

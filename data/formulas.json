@@ -645,6 +645,68 @@
     },
     "references": ["Elementary Trigonometry textbooks", "Fundamentals of Aerodynamics, J.D. Anderson"]
   },
+
+{
+    "id": "air-density",
+    "name": "Air Density",
+    "formula": "ρ = (P − e)/(R_d·T) + e/(R_v·T)",
+    "category": "Aerodynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "How tightly packed air molecules are — hot or humid air is less dense, cold or dry air is more dense. Since every aerodynamic force in this simulator starts with ρ, this one number quietly scales everything else.",
+    "variables": [
+      { "symbol": "ρ", "name": "Air density", "unit": "kg/m³" },
+      { "symbol": "P", "name": "Total atmospheric pressure", "unit": "Pa (pascal)" },
+      { "symbol": "e", "name": "Water vapor pressure", "unit": "Pa (pascal)" },
+      { "symbol": "T", "name": "Air temperature", "unit": "K (Kelvin)" },
+      { "symbol": "R_d", "name": "Specific gas constant, dry air", "unit": "J/(kg·K)" },
+      { "symbol": "R_v", "name": "Specific gas constant, water vapor", "unit": "J/(kg·K)" }
+    ],
+    "purpose": "Explains why the exact same car, at the exact same speed and setup, makes measurably different downforce on a cold morning versus a hot, humid afternoon.",
+    "f1_application": "Teams account for trackside temperature and humidity when predicting downforce for a session — the same wing angle makes different numbers depending on the day's weather.",
+    "used_in_simulator": true,
+    "simulator_param": "air_density_demo",
+    "learn_more": {
+      "detailed_explanation": "Air is a mix of gases, mostly nitrogen and oxygen, plus a variable amount of water vapor. Warm air molecules move faster and spread further apart, so a given volume holds less mass — lower density. Water vapor molecules are also lighter than the nitrogen/oxygen they displace, so humid air is very slightly less dense than dry air at the same temperature, even though it feels 'heavier' and more oppressive.",
+      "importance": "This is the ρ that sits at the front of the downforce, drag, and lift formulas — F = ½ρv²AC. Change ρ, and every one of those numbers scales with it directly, even if nothing about the car itself changed.",
+      "derivation": "It comes from applying the ideal gas law separately to the dry-air portion and the water-vapor portion of the atmosphere, then adding the two partial densities together.",
+      "team_usage": "Trackside meteorologists feed live temperature, humidity, and pressure readings into simulation tools, so engineers know how much of a downforce or drag change they're seeing is really from a setup change versus just the weather being different than yesterday.",
+      "advantages": "Lets engineers separate 'the car changed' from 'the air changed' when comparing session-to-session data.",
+      "limitations": "This simulator holds air pressure fixed at sea level — altitude effects (like Mexico City's high-altitude race, where the air is meaningfully thinner) aren't modeled here.",
+      "real_life_examples": "Baseballs and golf balls really do fly further in hot, humid air, and airplane takeoff performance is calculated against exactly this kind of air-density number every single flight."
+    },
+    "references": ["U.S. Standard Atmosphere", "Fundamentals of Fluid Mechanics, Munson", "NASA Glenn Research Center — Density Altitude"]
+  },
+  {
+    "id": "cornering-grip",
+    "name": "Cornering Grip",
+    "formula": "a_lat = μ · (m·g + F_d) / (m·g)",
+    "category": "Vehicle Dynamics",
+    "difficulty": "Intermediate",
+    "short_explanation": "How much sideways force the tyres can generate before they slide — combining the car's own weight with any extra downforce pressing it into the track, scaled by how much grip the tyre surface itself provides.",
+    "variables": [
+      { "symbol": "a_lat", "name": "Maximum cornering (lateral) acceleration", "unit": "g" },
+      { "symbol": "μ", "name": "Tyre friction (grip) coefficient", "unit": "no units — just a number" },
+      { "symbol": "m", "name": "Car mass", "unit": "kg" },
+      { "symbol": "g", "name": "Gravitational acceleration", "unit": "m/s²" },
+      { "symbol": "F_d", "name": "Downforce", "unit": "N (newton)" }
+    ],
+    "purpose": "Predicts the fastest a car can physically corner before the tyres lose grip and start to slide, combining mechanical grip with aerodynamic downforce.",
+    "f1_application": "This is why F1 cars can corner at 4–5g even though a road car's tyres alone would only manage around 1g — the extra comes almost entirely from downforce pressing the tyres harder into the track.",
+    "used_in_simulator": true,
+    "simulator_param": "cornering_grip_demo",
+    "learn_more": {
+      "detailed_explanation": "A tyre can only generate sideways grip in proportion to how hard it's being pressed into the track. Downforce adds to that pressing force on top of the car's own weight, so a car making a lot of downforce can corner much harder than its weight alone would allow — without needing any change to the tyre itself.",
+      "importance": "This formula is the direct link between the aerodynamic side of the simulator (downforce) and how fast the car can actually go around a corner — it's where aero and grip meet.",
+      "derivation": "It comes from Newton's second law applied sideways: total available grip force is the tyre's friction coefficient multiplied by the total vertical load (weight plus downforce), divided by weight to convert that force into an easy-to-compare 'g' number.",
+      "team_usage": "Engineers use this relationship (in far more detailed form, accounting for individual tyre loads) to predict cornering speed for every corner on a lap simulation, before a car ever turns a wheel on track. In this simulator, switching Weather Condition to 'Wet' reduces μ by roughly 35%, reflecting real wet-track grip loss for F1-spec tyres.",
+      "advantages": "Makes the connection between aerodynamic setup choices and actual cornering speed direct and easy to see.",
+      "limitations": "This treats grip as one fixed number for the whole car. Real tyres have grip that changes with temperature, wear, and load in more complicated (non-linear) ways than this simplified model captures — and real cornering also involves front/rear balance, which this single number doesn't separate out.",
+      "real_life_examples": "The difference between a dry and a rain-soaked road is this same μ term dropping sharply — it's why cars visibly slow down and take corners much more cautiously in the rain, even with unchanged aerodynamics."
+    },
+    "references": ["Race Car Vehicle Dynamics, Milliken & Milliken", "Fundamentals of Vehicle Dynamics, T. Gillespie"]
+  },
+  
+  
   {
     "id": "coordinate-geometry",
     "name": "Coordinate Geometry",

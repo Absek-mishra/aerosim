@@ -71,7 +71,16 @@ Sim · HTML
       <!-- Standard sliders (front wing, rear wing, ride height, vehicle speed, wind speed)
            are generated into here by sim.js from /api/sim/config -->
       <div id="standardControls"></div>
- 
+ <div class="control-group" id="weatherGroup">
+        <div class="control-label-row">
+          <label for="weatherSelect">Weather Condition</label>
+        </div>
+        <select id="weatherSelect" class="slider" style="height:auto; padding:8px;">
+          <option value="dry">Dry</option>
+          <option value="wet">Wet</option>
+        </select>
+      </div>
+
       <!-- Wind direction gets its own circular selector, built separately -->
       <div class="control-group" id="windDirectionGroup">
         <div class="control-label-row">
@@ -98,8 +107,7 @@ Sim · HTML
  
     <div class="panel-footer">
       <span class="panel-footer-title">Roadmap</span>
-      <div class="roadmap-item"><span class="roadmap-tag">V2</span><p>Air density, temperature, humidity, save/compare setups, AI explanations.</p></div>
-      <div class="roadmap-item"><span class="roadmap-tag">V3</span><p>CFD-inspired airflow, other car models &amp; circuits, wet conditions, suspension &amp; tyre modelling.</p></div>
+      <div class="roadmap-item"><span class="roadmap-tag">V2</span><p>AI explanations, CFD-inspired airflow, other car models &amp; circuits, suspension &amp; tyre modelling.</p></div>
     </div>
   </aside>
  
@@ -113,7 +121,7 @@ Sim · HTML
           <span class="stage-title">Live Airflow Visualization</span>
           <div class="stage-header-right">
             <button class="assumptions-btn" id="assumptionsBtn">⚠ Model Assumptions &amp; Limitations</button>
-            <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow</span>
+            <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow &middot; <span id="airDensityValue">1.225</span> kg/m&sup3; air density</span>
           </div>
         </div>
         <canvas id="airflowCanvas" width="760" height="420"></canvas>
@@ -355,11 +363,11 @@ Sim · HTML
       <div class="modal-section">
         <div class="modal-section-title">Assumptions</div>
         <ul class="assumption-list">
-          <li>Air density is held constant — no altitude, temperature, or weather effects</li>
+          <li>Air density is derived from the Temperature and Humidity you set, using the real atmospheric formula &mdash; but altitude/air pressure is fixed at sea level, and gusts or turbulence aren't modeled</li>
           <li>The car travels in a straight line — no cornering angle or side-slip is modeled</li>
           <li>Wing downforce and drag scale in a straight line with wing angle — real wings can "stall" and lose effectiveness at extreme angles, which isn't modeled here</li>
           <li>Ground effect strengthens smoothly as ride height drops — the sudden bouncing instability real cars can hit at very low ride height ("porpoising") isn't modeled</li>
-          <li>Tyre grip is one fixed number — no tyre temperature, wear, or compound differences</li>
+          <li>Tyre grip is one fixed number for Dry conditions and another for Wet &mdash; no tyre temperature, wear over a run, or compound differences are modeled</li>
           <li>Every number is calculated at a steady, constant speed — there's no acceleration, braking, or lap-time simulation over time</li>
           <li>Wind direction only affects airflow as a headwind/tailwind component — a pure sideways crosswind is treated as having zero effect here, even though it would affect a real car's handling</li>
         </ul>

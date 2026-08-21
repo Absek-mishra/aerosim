@@ -11,43 +11,75 @@
     "front_wing_cl_per_degree": 0.03,
     "rear_wing_cl_per_degree": 0.05,
     "front_wing_cd_per_degree": 0.006,
-    "rear_wing_cd_per_degree": 0.010,
-    "ground_effect_strength": 35.0
+    "rear_wing_cd_per_degree": 0.01,
+    "ground_effect_strength": 35
   },
-
   "parameters": {
     "front_wing_angle": {
       "label": "Front Wing Angle",
-      "min": 0, "max": 40, "step": 1, "default": 18,
-      "unit": "\u00b0"
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 18,
+      "unit": "°"
     },
     "rear_wing_angle": {
       "label": "Rear Wing Angle",
-      "min": 0, "max": 40, "step": 1, "default": 22,
-      "unit": "\u00b0"
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 22,
+      "unit": "°"
     },
     "ride_height": {
       "label": "Ride Height",
-      "min": 15, "max": 75, "step": 1, "default": 35,
+      "min": 15,
+      "max": 75,
+      "step": 1,
+      "default": 35,
       "unit": "mm"
     },
     "vehicle_speed": {
       "label": "Vehicle Speed",
-      "min": 0, "max": 350, "step": 5, "default": 200,
+      "min": 0,
+      "max": 350,
+      "step": 5,
+      "default": 200,
       "unit": "km/h"
     },
     "wind_speed": {
       "label": "Wind Speed",
-      "min": 0, "max": 60, "step": 1, "default": 0,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0,
       "unit": "km/h"
     },
     "wind_direction": {
       "label": "Wind Direction",
-      "min": 0, "max": 359, "step": 1, "default": 0,
-      "unit": "\u00b0"
+      "min": 0,
+      "max": 359,
+      "step": 1,
+      "default": 0,
+      "unit": "°"
+    },
+    "temperature": {
+      "label": "Temperature",
+      "min": -10,
+      "max": 45,
+      "step": 1,
+      "default": 15,
+      "unit": "°C"
+    },
+    "humidity": {
+      "label": "Humidity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0,
+      "unit": "%"
     }
   },
-
   "explanations": {
     "front_wing_angle": {
       "increase": "Increasing the front wing angle increases downforce by redirecting more airflow over the wing surface. However, this also increases aerodynamic drag, reducing straight-line speed while improving cornering performance.",
@@ -59,11 +91,11 @@
     },
     "ride_height": {
       "increase": "Raising the ride height widens the gap between the floor and the track, weakening the ground-effect airflow acceleration underneath the car. This reduces floor-generated downforce with little change in drag.",
-      "decrease": "Lowering the ride height narrows the underfloor gap, accelerating airflow beneath the car and increasing ground-effect downforce with very little drag penalty \u2014 though going too low risks the floor bottoming out on the track."
+      "decrease": "Lowering the ride height narrows the underfloor gap, accelerating airflow beneath the car and increasing ground-effect downforce with very little drag penalty — though going too low risks the floor bottoming out on the track."
     },
     "vehicle_speed": {
       "increase": "Increasing vehicle speed raises the relative airflow speed over every aerodynamic surface. Since aerodynamic forces scale with the square of speed, downforce and drag both grow rapidly.",
-      "decrease": "Decreasing vehicle speed reduces the relative airflow speed. Because aerodynamic forces scale with the square of speed, downforce and drag both fall off quickly at lower speed \u2014 this is why aero grip matters far less in slow corners."
+      "decrease": "Decreasing vehicle speed reduces the relative airflow speed. Because aerodynamic forces scale with the square of speed, downforce and drag both fall off quickly at lower speed — this is why aero grip matters far less in slow corners."
     },
     "wind_speed": {
       "increase": "Increasing wind speed changes the airflow speed the car actually experiences, on top of the car's own speed through the air. Depending on wind direction, this can add to or subtract from the effective aerodynamic load.",
@@ -72,23 +104,22 @@
     "wind_direction": {
       "increase": "Changing wind direction changes how much of the wind acts as a headwind or tailwind. A headwind increases the effective airflow speed over the car (more downforce and drag); a tailwind reduces it.",
       "decrease": "Changing wind direction changes how much of the wind acts as a headwind or tailwind. A headwind increases the effective airflow speed over the car (more downforce and drag); a tailwind reduces it."
+    },
+    "temperature": {
+      "increase": "Increasing air temperature makes the air less dense — warm air molecules spread further apart. Since every aerodynamic force in this simulator depends directly on air density, higher temperature means slightly less downforce and drag at the same speed.",
+      "decrease": "Decreasing air temperature makes the air denser — cold air molecules pack closer together. Since every aerodynamic force in this simulator depends directly on air density, lower temperature means slightly more downforce and drag at the same speed."
+    },
+    "humidity": {
+      "increase": "Increasing humidity makes the air slightly less dense — water vapor molecules are lighter than the nitrogen and oxygen they displace. The effect is smaller than temperature's, but it works the same way: less dense air means slightly less downforce and drag.",
+      "decrease": "Decreasing humidity makes the air slightly denser, since there's less light water vapor displacing the heavier nitrogen and oxygen molecules. This means slightly more downforce and drag at the same speed."
     }
   },
-
   "future_improvements": {
     "version_2": [
-      "Air Density",
-      "Temperature",
-      "Humidity",
-      "Save Setup",
-      "Compare Two Setups",
-      "AI-generated Engineering Explanations"
-    ],
-    "version_3": [
+      "AI-generated Engineering Explanations",
       "Advanced CFD-inspired Airflow Visualization",
       "Different Formula One Car Models",
       "Different Racing Circuits",
-      "Rain and Wet Track Conditions",
       "Suspension Effects",
       "Tire Performance Analysis"
     ]

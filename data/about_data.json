@@ -1,106 +1,98 @@
 {
-  "constants": {
-    "air_density_kg_m3": 1.225,
-    "frontal_area_m2": 1.5,
-    "car_mass_kg": 798,
-    "gravity_m_s2": 9.81,
-    "engine_power_watts": 750000,
-    "tire_friction_coefficient": 1.6,
-    "base_drag_coefficient": 0.9,
-    "body_lift_coefficient": 0.05,
-    "front_wing_cl_per_degree": 0.03,
-    "rear_wing_cl_per_degree": 0.05,
-    "front_wing_cd_per_degree": 0.006,
-    "rear_wing_cd_per_degree": 0.010,
-    "ground_effect_strength": 35.0
+  "project": {
+    "name": "AeroSim",
+    "tagline": "An interactive Formula One aerodynamics simulator, built to teach engineering through play.",
+    "intro": "AeroSim turns Formula One aerodynamics from a page of equations into something you can see, tune, and break. It combines a searchable formula library, a live physics-driven simulator, and structured learning content into one place, so the theory and the hands-on experimentation reinforce each other instead of living in separate tabs.",
+    "why_developed": "It was developed to make race-car aerodynamics approachable for students who only have a browser and a curiosity about how F1 cars work — no wind tunnel, CFD license, or engineering degree required to get started.",
+    "inspiration": "The inspiration came from watching F1 broadcasts explain downforce and drag in a sentence or two, and wanting a place to actually feel how changing a wing angle or ride height moves those numbers in real time.",
+    "what_users_learn": "Users leave with an intuitive, numbers-backed understanding of downforce, drag, lift, airflow, and the engineering trade-offs F1 teams make every race weekend.",
+    "problem_statement": "This simulator was developed to simplify Formula One aerodynamics by combining engineering concepts, mathematical formulas, and interactive simulations into one learning platform that is easy for beginners to understand."
   },
 
-  "parameters": {
-    "front_wing_angle": {
-      "label": "Front Wing Angle",
-      "min": 0, "max": 40, "step": 1, "default": 18,
-      "unit": "\u00b0"
-    },
-    "rear_wing_angle": {
-      "label": "Rear Wing Angle",
-      "min": 0, "max": 40, "step": 1, "default": 22,
-      "unit": "\u00b0"
-    },
-    "ride_height": {
-      "label": "Ride Height",
-      "min": 15, "max": 75, "step": 1, "default": 35,
-      "unit": "mm"
-    },
-    "vehicle_speed": {
-      "label": "Vehicle Speed",
-      "min": 0, "max": 350, "step": 5, "default": 200,
-      "unit": "km/h"
-    },
-    "wind_speed": {
-      "label": "Wind Speed",
-      "min": 0, "max": 60, "step": 1, "default": 0,
-      "unit": "km/h"
-    },
-    "wind_direction": {
-      "label": "Wind Direction",
-      "min": 0, "max": 359, "step": 1, "default": 0,
-      "unit": "\u00b0"
-    },
-    "temperature": {
-      "label": "Temperature",
-      "min": -10, "max": 45, "step": 1, "default": 15,
-      "unit": "\u00b0C"
-    },
-    "humidity": {
-      "label": "Humidity",
-      "min": 0, "max": 100, "step": 1, "default": 0,
-      "unit": "%"
-    }
-  },
+  "target_audience": [
+    "Students",
+    "Formula One Fans",
+    "Engineering Enthusiasts",
+    "Beginners interested in aerodynamics",
+    "Anyone wanting to understand Formula One engineering"
+  ],
 
-  "explanations": {
-    "front_wing_angle": {
-      "increase": "Increasing the front wing angle increases downforce by redirecting more airflow over the wing surface. However, this also increases aerodynamic drag, reducing straight-line speed while improving cornering performance.",
-      "decrease": "Decreasing the front wing angle lets more air pass over the wing with less deflection, lowering both downforce and drag. This improves straight-line speed but reduces front-end grip through corners."
-    },
-    "rear_wing_angle": {
-      "increase": "Increasing the rear wing angle generates more rear downforce, improving traction on corner exit and high-speed stability. The trade-off is higher drag, which lowers top speed.",
-      "decrease": "Decreasing the rear wing angle reduces drag and raises top speed, but sacrifices rear-end downforce, which can make the car feel less stable through fast corners."
-    },
-    "ride_height": {
-      "increase": "Raising the ride height widens the gap between the floor and the track, weakening the ground-effect airflow acceleration underneath the car. This reduces floor-generated downforce with little change in drag.",
-      "decrease": "Lowering the ride height narrows the underfloor gap, accelerating airflow beneath the car and increasing ground-effect downforce with very little drag penalty \u2014 though going too low risks the floor bottoming out on the track."
-    },
-    "vehicle_speed": {
-      "increase": "Increasing vehicle speed raises the relative airflow speed over every aerodynamic surface. Since aerodynamic forces scale with the square of speed, downforce and drag both grow rapidly.",
-      "decrease": "Decreasing vehicle speed reduces the relative airflow speed. Because aerodynamic forces scale with the square of speed, downforce and drag both fall off quickly at lower speed \u2014 this is why aero grip matters far less in slow corners."
-    },
-    "wind_speed": {
-      "increase": "Increasing wind speed changes the airflow speed the car actually experiences, on top of the car's own speed through the air. Depending on wind direction, this can add to or subtract from the effective aerodynamic load.",
-      "decrease": "Decreasing wind speed brings the relative airflow closer to the car's own ground speed, making aerodynamic forces more predictable and closer to still-air conditions."
-    },
-    "wind_direction": {
-      "increase": "Changing wind direction changes how much of the wind acts as a headwind or tailwind. A headwind increases the effective airflow speed over the car (more downforce and drag); a tailwind reduces it.",
-      "decrease": "Changing wind direction changes how much of the wind acts as a headwind or tailwind. A headwind increases the effective airflow speed over the car (more downforce and drag); a tailwind reduces it."
-    },
-    "temperature": {
-      "increase": "Increasing air temperature makes the air less dense \u2014 warm air molecules spread further apart. Since every aerodynamic force in this simulator depends directly on air density, higher temperature means slightly less downforce and drag at the same speed.",
-      "decrease": "Decreasing air temperature makes the air denser \u2014 cold air molecules pack closer together. Since every aerodynamic force in this simulator depends directly on air density, lower temperature means slightly more downforce and drag at the same speed."
-    },
-    "humidity": {
-      "increase": "Increasing humidity makes the air slightly less dense \u2014 water vapor molecules are lighter than the nitrogen and oxygen they displace. The effect is smaller than temperature's, but it works the same way: less dense air means slightly less downforce and drag.",
-      "decrease": "Decreasing humidity makes the air slightly denser, since there's less light water vapor displacing the heavier nitrogen and oxygen molecules. This means slightly more downforce and drag at the same speed."
-    }
-  },
+  "learning_objectives": [
+    "Basic Aerodynamics",
+    "Downforce",
+    "Drag",
+    "Lift",
+    "Airflow",
+    "Formula One Aerodynamic Components",
+    "How engineering decisions affect vehicle performance"
+  ],
 
-  "future_improvements": {
+  "technologies_v1": [
+    { "name": "Python", "note": "Backend logic and aerodynamic calculations" },
+    { "name": "Flask", "note": "Web framework and routing" },
+    { "name": "HTML", "note": "Page structure across every screen" },
+    { "name": "CSS", "note": "Dark engineering theme and responsive layout" },
+    { "name": "JavaScript", "note": "Interactivity, live updates, and animation" },
+    { "name": "Chart.js", "note": "Simulator performance graphs" },
+    { "name": "Git & GitHub", "note": "Version control and project history" }
+  ],
+
+  "architecture_flow": [
+    "User Input",
+    "Calculation Engine",
+    "Physics Logic",
+    "Output Generation",
+    "Graphs & Explanation Panel"
+  ],
+
+  "roadmap": {
+    "version_1": [
+      "Interactive Aerodynamic Simulator",
+      "Formula & Concepts Library",
+      "Learning Module",
+      "Air Density",
+      "Temperature Effects",
+      "Humidity",
+      "Weather / Wet Conditions"
+    ],
     "version_2": [
-      "AI-generated Engineering Explanations",
-      "Advanced CFD-inspired Airflow Visualization",
-      "Different Formula One Car Models",
+      "AI Engineering Assistant",
+      "CFD-inspired Visualization",
+      "Different Formula One Cars",
       "Different Racing Circuits",
-      "Suspension Effects",
-      "Tire Performance Analysis"
+      "Advanced Performance Analysis"
     ]
-  }
+  },
+
+  "developer": {
+    "name": "Abhishek",
+    "educational_background": "A Class 12 science graduate currently applying to undergraduate Computer Science programs, with a particular interest in building practical, industry-relevant skills as a full-stack developer.",
+    "passion_for_f1": "A long-time Formula One fan drawn to the sport's engineering side as much as the racing — this project grew directly out of wanting to actually understand the aerodynamics being discussed on race broadcasts.",
+    "interest_in_cs": "Focused on full-stack web development, with a preferred stack spanning React/Next.js on the frontend and Node.js/Express or Python/Flask on the backend.",
+    "interest_in_aero": "Fascinated by how small geometric changes (a wing angle, a ride height) cascade into large, measurable performance differences — the exact idea this simulator is built to make visible.",
+    "future_goals": "Studying Computer Science at the undergraduate level, continuing to build full-stack and applied-engineering projects, and eventually working at the intersection of software and motorsport or automotive engineering."
+  },
+
+  "contact": {
+    "email": "abhishekmishra99091@gmail.com",
+    "github": "https://github.com/Absek-mishra",
+    "linkedin": "https://www.linkedin.com/in/abhishek-mishra-b65843378"
+  },
+
+  "related_projects": [
+    {
+      "name": "AeroPilot",
+      "tagline": "Autonomous drone navigation and obstacle avoidance system \u2014 a software simulation of the decision-making logic a real autonomous drone would need.",
+      "connection": "Reuses the same headwind/tailwind relative-velocity physics as AeroSim, adapted from aerodynamic drag to drone flight energy and battery range.",
+      "url": "https://github.com/Absek-mishra/aeropilot"
+    }
+  ],
+
+  "acknowledgements": [
+    "Open-source libraries: Flask, Chart.js, and the broader Python and JavaScript ecosystems",
+    "Formula One educational resources and broadcast technical analysis",
+    "Public research papers on vehicle aerodynamics and ground-effect design",
+    "University engineering references on fluid mechanics and vehicle dynamics",
+    "Everyone who submitted feedback and helped improve the project through the Feedback page"
+  ]
 }

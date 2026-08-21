@@ -546,7 +546,7 @@ ul { list-style: none; }
 
 .output-value-row {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
 }

@@ -515,6 +515,15 @@ function renderOutputs(outputs) {
       setTimeout(() => el.classList.remove('flash-up', 'flash-down'), 600);
     }
 
+    if (!Number.isNaN(previous) && value !== previous) {
+      const card = el.closest('.output-card');
+      if (card) {
+        card.classList.remove('changed');
+        void card.offsetWidth;
+        card.classList.add('changed');
+      }
+    }
+
     if (deltaEl) {
       if (delta.show) {
         deltaEl.textContent = delta.text;

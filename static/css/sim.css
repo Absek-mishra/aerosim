@@ -1092,3 +1092,76 @@ ul { list-style: none; }
     transparent 260px
   );
 }
+
+.stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--navy-deep);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-swatch-flow { background: #4ea8de; }
+.legend-swatch-patch { background: var(--blueprint-blue); }
+.legend-swatch-strut { background: var(--text-secondary); }
+
+@keyframes cardPulse {
+  0%   { background: rgba(225, 6, 0, 0.16); }
+  100% { background: var(--navy-panel); }
+}
+
+.output-card.changed {
+  animation: cardPulse 0.7s ease-out;
+}
+.stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--navy-deep);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-swatch-flow { background: #4ea8de; }
+.legend-swatch-patch { background: var(--blueprint-blue); }
+.legend-swatch-strut { background: var(--text-secondary); }
+
+@keyframes cardPulse {
+  0%   { background: rgba(225, 6, 0, 0.16); }
+  100% { background: var(--navy-panel); }
+}
+
+.output-card.changed {
+  animation: cardPulse 0.7s ease-out;
+}

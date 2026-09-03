@@ -259,3 +259,16 @@ ul { list-style: none; }
   .page-body { padding: 16px 20px 60px; }
   .tech-grid { grid-template-columns: repeat(2, 1fr); }
 }
+.track-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--carbon-black);
+}
+
+.track-bg canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

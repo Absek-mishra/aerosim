@@ -14,7 +14,7 @@
   --blueprint-blue-dim: #3d1210;
   --text-primary: #c9ced4;
   --text-secondary: #7a828c;
-  --text-faint: #4d545c;
+  --text-faint: #6d7681;
   --white: #f5f6f7;
 
   --beginner: #22c55e;
@@ -29,10 +29,12 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+html {
+  background: var(--navy-black);
+}
+
 body {
-  background:
-    radial-gradient(ellipse 100% 40% at 50% 0%, #14171b 0%, #0a0c0e 60%),
-    var(--navy-black);
+  background: transparent;
   color: var(--text-primary);
   font-family: var(--font-display);
   min-height: 100vh;
@@ -483,4 +485,23 @@ ul { list-style: none; }
     transparent 144px,
     transparent 260px
   );
+}
+.track-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--navy-black);
+}
+
+.track-bg canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.page-main,
+.page-body,
+.site-footer {
+  position: relative;
+  z-index: 5;
 }

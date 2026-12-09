@@ -75,6 +75,7 @@ AeroSim/
     ├── css/
     │   ├── dashboard.css
     │   ├── style.css           Formula & Concepts
+    │   ├── base.css            Shared shell: logo, top bar, nav, footer, background
     │   ├── sim.css
     │   ├── learn.css
     │   ├── feedback.css
@@ -83,6 +84,8 @@ AeroSim/
         ├── dashboard.js
         ├── script.js           Formula & Concepts
         ├── sim.js
+        ├── airflow.js          Simulator airflow stage (canvas renderer)
+        ├── track.js            Road background used on every page
         ├── learn.js
         ├── feedback.js
         └── about.js
@@ -148,6 +151,33 @@ install outside a virtual environment — omit it if you're using a venv.)
 ---
 
 ## Version History
+
+### v1.3.0 — Simulator redesign and one shared site design
+
+- **New airflow stage** — a side-view F1 car drawn in canvas, driven by
+  the same numbers the physics engine returns: wing angles tilt the real
+  wing elements, ride height sets the floor-to-ground gap, relative
+  airflow speed sets how fast the air and wheels move, and the force
+  arrows, pressure shading and body squat scale with the computed
+  downforce and drag. Air speeds up under the floor as the gap closes.
+  It is an illustration of the model, not CFD, and the page says so
+- **Layer toggles** — Airflow, Pressure and Forces can be switched on and
+  off independently
+- **Readout cards** — large live values with a count-up animation, a
+  change badge and a small history graph for each output
+- **Delta fix** — the percentage badge used to compare against the
+  previous slider tick, so dragging speed up from near 0 km/h showed
+  figures like 60388%. It now compares against where the adjustment
+  started, and anything above 999% is capped
+- **Control order fix** — sliders arrived in alphabetical order because
+  Flask sorts JSON keys. They are now pinned and grouped as Aero setup,
+  Running conditions and Atmosphere
+- **Shared shell** — `static/css/base.css` is loaded last on all six
+  pages and owns the logo, top bar, navigation, header strip, footer and
+  road background, so the pages can no longer drift apart. The "current
+  screen" caption was removed, and every page now shows the same version
+- **Tests** — `test_physics.py` is unchanged and still passes; no physics
+  or data files were modified
 
 ### v1.1 — Simulator engineering-credibility upgrade
 

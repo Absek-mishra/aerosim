@@ -97,7 +97,7 @@ function initQuickAccessButtons() {
 }
 
 function initFooterMeta() {
-  const VERSION = "1.0.0";
+  const VERSION = "1.3.0";
 
   const yearEl = document.getElementById("footerYear");
   const versionEl = document.getElementById("footerVersion");

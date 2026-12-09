@@ -47,7 +47,7 @@ function initMobileNav() {
 }
 
 function initFooterMeta() {
-  const VERSION = '1.1.0';
+  const VERSION = '1.3.0';
   const yearEl = document.getElementById('footerYear');
   const versionEl = document.getElementById('footerVersion');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

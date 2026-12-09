@@ -8,11 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sim.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
 </head>
 <body>
  
-<div class="ambient-bg" aria-hidden="true">
-  <div class="ambient-speed-lines"></div>
+<div class="track-bg" aria-hidden="true">
+  <canvas id="trackCanvas"></canvas>
 </div>
  
  
@@ -24,7 +25,6 @@
       <span class="logo-text">A<span class="logo-accent">S</span></span>
     </div>
     <div class="page-id">
-      <span class="page-id-label">// CURRENT SCREEN</span>
       <span class="page-id-name">Simulator</span>
     </div>
   </div>
@@ -68,16 +68,6 @@
       <!-- Standard sliders (front wing, rear wing, ride height, vehicle speed, wind speed)
            are generated into here by sim.js from /api/sim/config -->
       <div id="standardControls"></div>
- <div class="control-group" id="weatherGroup">
-        <div class="control-label-row">
-          <label for="weatherSelect">Weather Condition</label>
-        </div>
-        <select id="weatherSelect" class="slider" style="height:auto; padding:8px;">
-          <option value="dry">Dry</option>
-          <option value="wet">Wet</option>
-        </select>
-      </div>
-
       <!-- Wind direction gets its own circular selector, built separately -->
       <div class="control-group" id="windDirectionGroup">
         <div class="control-label-row">
@@ -100,6 +90,18 @@
         </div>
         <input type="range" id="windDirectionSlider" min="0" max="359" step="1" value="0" class="slider">
       </div>
+
+      <div class="control-section">Atmosphere</div>
+      <div id="atmosphereControls"></div>
+      <div class="control-group" id="weatherGroup">
+        <div class="control-label-row">
+          <label for="weatherSelect">Weather Condition</label>
+        </div>
+        <select id="weatherSelect" class="select-control">
+          <option value="dry">Dry</option>
+          <option value="wet">Wet</option>
+        </select>
+      </div>
     </div>
  
     <div class="panel-footer">
@@ -111,113 +113,147 @@
   <!-- ============ CENTER + RIGHT + BELOW ============ -->
   <div class="sim-main">
  
-    <div class="sim-main-top">
-      <!-- Center simulation area -->
-      <section class="sim-stage" aria-label="Live airflow simulation">
-       <div class="stage-header">
-          <span class="stage-title">Live Airflow Visualization</span>
-          <div class="stage-header-right">
-            <button class="assumptions-btn" id="assumptionsBtn">⚠ Model Assumptions &amp; Limitations</button>
-            <span class="stage-meta"><span id="relativeAirflowValue">200</span> km/h relative airflow &middot; <span id="airDensityValue">1.225</span> kg/m&sup3; air density</span>
+    <!-- ============ STAGE ============ -->
+    <section class="sim-stage" aria-label="Live airflow simulation">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <span class="stage-eyebrow">LIVE MODEL</span>
+          <span class="stage-title">Airflow Visualization</span>
+        </div>
+        <div class="stage-header-right">
+          <div class="layer-chips" role="group" aria-label="Visualization layers">
+            <button class="layer-chip" type="button" data-layer="airflow" aria-pressed="true">Airflow</button>
+            <button class="layer-chip" type="button" data-layer="pressure" aria-pressed="true">Pressure</button>
+            <button class="layer-chip" type="button" data-layer="forces" aria-pressed="true">Forces</button>
           </div>
+          <button class="assumptions-btn" id="assumptionsBtn" type="button">⚠ Assumptions &amp; Limitations</button>
         </div>
-        <canvas id="airflowCanvas" width="760" height="420"></canvas>
-        <div class="stage-legend">
-          <span class="legend-item"><span class="legend-swatch legend-swatch-flow"></span> Simplified airflow direction</span>
-          <span class="legend-item"><span class="legend-swatch legend-swatch-patch"></span> Tyre contact patch (darkens under load)</span>
-          <span class="legend-item"><span class="legend-swatch legend-swatch-strut"></span> Suspension travel (compresses with downforce)</span>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <canvas id="airflowCanvas" width="1000" height="470" aria-label="Side view of the car with simplified airflow"></canvas>
+        <div class="stage-hud">
+          <div class="hud-chip"><span class="hud-label">Relative airflow</span><span class="hud-value"><span id="relativeAirflowValue">200</span> <i>km/h</i></span></div>
+          <div class="hud-chip"><span class="hud-label">Air density</span><span class="hud-value"><span id="airDensityValue">1.225</span> <i>kg/m&sup3;</i></span></div>
         </div>
-      </section>
- 
-      <!-- Right output panel -->
-      <aside class="output-panel" aria-label="Live calculated outputs">
-        <div class="panel-heading">
-          <span class="panel-title">Live Outputs</span>
-          <div class="panel-heading-right">
-            <button class="confidence-badge" id="confidenceBadge" type="button">
-              <span class="confidence-dot" id="confidenceDot"></span>
-              <span id="confidenceLabel">–</span>
-            </button>
-            <span class="live-dot" aria-hidden="true"></span>
-          </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="legend-item"><span class="legend-bar"></span> Slower air &rarr; faster air</span>
+        <span class="legend-item"><span class="legend-swatch legend-swatch-low"></span> Low pressure (suction under the floor)</span>
+        <span class="legend-item"><span class="legend-swatch legend-swatch-high"></span> High pressure on the wings</span>
+        <span class="legend-note">Illustration of the model, not CFD. Shading and arrow size scale with the computed values; ride height is drawn larger than real scale.</span>
+      </div>
+    </section>
+
+    <!-- ============ LIVE OUTPUTS ============ -->
+    <section class="output-panel" aria-label="Live calculated outputs">
+      <div class="panel-heading">
+        <span class="panel-title">Live Outputs</span>
+        <div class="panel-heading-right">
+          <button class="confidence-badge" id="confidenceBadge" type="button">
+            <span class="confidence-dot" id="confidenceDot"></span>
+            <span id="confidenceLabel">–</span>
+          </button>
+          <span class="live-dot" aria-hidden="true"></span>
         </div>
- 
-        <div class="output-grid">
-          <div class="output-card">
-            <span class="output-label">Downforce</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outDownforce">–</span>
+      </div>
+
+      <div class="output-grid">
+          <div class="output-card" style="--accent: #ffcf3a;">
+            <div class="output-top">
+              <span class="output-label">Downforce</span>
               <span class="output-delta" id="outDownforceDelta" hidden></span>
             </div>
-            <span class="output-unit">N</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outDownforce">–</span>
+              <span class="output-unit">N</span>
+            </div>
+            <svg class="spark" id="sparkDownforce" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="downforce">ƒ(x) Show formula</button>
           </div>
-          <div class="output-card">
-            <span class="output-label">Drag</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outDrag">–</span>
+          <div class="output-card" style="--accent: #5ec8f5;">
+            <div class="output-top">
+              <span class="output-label">Drag</span>
               <span class="output-delta" id="outDragDelta" hidden></span>
             </div>
-            <span class="output-unit">N</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outDrag">–</span>
+              <span class="output-unit">N</span>
+            </div>
+            <svg class="spark" id="sparkDrag" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="drag">ƒ(x) Show formula</button>
           </div>
-          <div class="output-card">
-            <span class="output-label">Lift</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outLift">–</span>
+          <div class="output-card" style="--accent: #b79bff;">
+            <div class="output-top">
+              <span class="output-label">Lift</span>
               <span class="output-delta" id="outLiftDelta" hidden></span>
             </div>
-            <span class="output-unit">N</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outLift">–</span>
+              <span class="output-unit">N</span>
+            </div>
+            <svg class="spark" id="sparkLift" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="lift">ƒ(x) Show formula</button>
           </div>
-          <div class="output-card">
-            <span class="output-label">Est. Top Speed</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outTopSpeed">–</span>
+          <div class="output-card" style="--accent: #ff4d3d;">
+            <div class="output-top">
+              <span class="output-label">Est. Top Speed</span>
               <span class="output-delta" id="outTopSpeedDelta" hidden></span>
             </div>
-            <span class="output-unit">km/h</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outTopSpeed">–</span>
+              <span class="output-unit">km/h</span>
+            </div>
+            <svg class="spark" id="sparkTopSpeed" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="top_speed">ƒ(x) Show formula</button>
           </div>
-          <div class="output-card">
-            <span class="output-label">Cornering Performance</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outCornering">–</span>
+          <div class="output-card" style="--accent: #3ddc84;">
+            <div class="output-top">
+              <span class="output-label">Cornering Performance</span>
               <span class="output-delta" id="outCorneringDelta" hidden></span>
             </div>
-            <span class="output-unit">g</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outCornering">–</span>
+              <span class="output-unit">g</span>
+            </div>
+            <svg class="spark" id="sparkCornering" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="cornering">ƒ(x) Show formula</button>
           </div>
-          <div class="output-card">
-            <span class="output-label">Aero Efficiency</span>
-            <div class="output-value-row">
-              <span class="output-value" id="outEfficiency">–</span>
+          <div class="output-card" style="--accent: #e8ecef;">
+            <div class="output-top">
+              <span class="output-label">Aero Efficiency</span>
               <span class="output-delta" id="outEfficiencyDelta" hidden></span>
             </div>
-            <span class="output-unit">L/D</span>
+            <div class="output-value-row">
+              <span class="output-value" id="outEfficiency">–</span>
+              <span class="output-unit">L/D</span>
+            </div>
+            <svg class="spark" id="sparkEfficiency" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"></svg>
             <button class="output-equation-btn" data-metric="efficiency">ƒ(x) Show formula</button>
           </div>
-        </div>
- 
-        <!-- Engineering explanation panel -->
-        <div class="explanation-panel">
-          <div class="explanation-heading" id="explanationHeading">Adjust any parameter to begin</div>
-          <p class="explanation-text" id="explanationText">
-            Move a slider on the left and this panel will explain, in plain language, why the outputs changed the way they did.
-          </p>
-          <button class="sensitivity-btn" id="sensitivityBtn" hidden>📊 Sensitivity Analysis</button>
-        </div>
- 
-        <!-- Result summary -->
-        <div class="summary-box" id="summaryBox">
-          <span class="summary-title">Result Summary</span>
-          <ul class="summary-list" id="summaryList">
-            <li class="summary-empty">No changes yet</li>
-          </ul>
-        </div>
-      </aside>
-    </div>
- 
+      </div>
+    </section>
+
+    <!-- ============ EXPLANATION + SUMMARY ============ -->
+    <section class="insight-row" aria-label="What changed and why">
+      <div class="explanation-panel">
+        <span class="insight-eyebrow">Why it changed</span>
+        <div class="explanation-heading" id="explanationHeading">Adjust any parameter to begin</div>
+        <p class="explanation-text" id="explanationText">
+          Move a slider on the left and this panel will explain, in plain language, why the outputs changed the way they did.
+        </p>
+        <button class="sensitivity-btn" id="sensitivityBtn" hidden>📊 Sensitivity Analysis</button>
+      </div>
+
+      <div class="summary-box" id="summaryBox">
+        <span class="insight-eyebrow">Result summary</span>
+        <ul class="summary-list" id="summaryList">
+          <li class="summary-empty">No changes yet</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ============ GRAPH SECTION ============ -->
     <section class="graph-section" aria-label="Performance graphs">
       <div class="graph-card">
@@ -414,6 +450,8 @@
 </template>
  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+<script src="{{ url_for('static', filename='js/airflow.js') }}"></script>
 <script src="{{ url_for('static', filename='js/sim.js') }}"></script>
 </body>
 </html>

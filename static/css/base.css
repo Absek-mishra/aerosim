@@ -1,0 +1,171 @@
+/* ==========================================================================
+   AeroSim - shared shell
+   Loaded LAST on every page so the top bar, logo, navigation, header strip,
+   footer and background are identical everywhere. Page stylesheets only
+   style what is unique to their page.
+   ========================================================================== */
+
+:root {
+  --header-h: 72px;
+  --shell-bg: #0a0c0e;
+  --shell-line: #262d36;
+  --shell-red: #e10600;
+  --shell-red-hot: #ff3a2c;
+  --shell-red-dim: #3d1210;
+  --shell-text: #c9ced4;
+  --shell-text-2: #8b939d;
+  --shell-text-3: #5d656f;
+  --shell-white: #f5f6f7;
+}
+
+/* The page colour lives on <html>; <body> must stay transparent or its own
+   background paints over the road canvas (.track-bg sits behind the body). */
+html { background: var(--shell-bg); }
+body { background: transparent; }
+
+/* ---- Background: the perspective road drawn by track.js ---- */
+.track-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: var(--shell-bg);
+}
+.track-bg canvas { display: block; width: 100%; height: 100%; }
+.scanline-overlay { display: none; }
+
+/* ---- Top bar ---- */
+.topbar {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(9, 11, 14, 0.86);
+  backdrop-filter: blur(12px);
+}
+
+.topbar-left { display: flex; align-items: center; gap: 18px; }
+
+/* Logo: a solid brand-red tile with the AS monogram */
+.logo-mark {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.logo-ring {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 10px;
+  transform: none;
+  background: linear-gradient(145deg, var(--shell-red-hot) 0%, #b30500 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 18px rgba(225, 6, 0, 0.35);
+}
+.logo-text {
+  position: relative;
+  font-family: 'Titillium Web', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  color: #fff;
+}
+.logo-accent { color: #0a0c0e; }
+
+/* Page name only (no "current screen" caption) */
+.page-id {
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  border-left: 1px solid var(--shell-line);
+  min-height: 30px;
+}
+.page-id-label { display: none; }
+.page-id-name { font-size: 18px; font-weight: 600; color: var(--shell-white); line-height: 1.2; }
+
+.topbar-right { display: flex; align-items: center; gap: 4px; }
+
+.nav-link {
+  position: relative;
+  font-size: 14px;
+  color: var(--shell-text-2);
+  padding: 10px 14px;
+  transition: color 0.2s ease;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 14px; right: 14px; bottom: 3px;
+  height: 2px;
+  background: var(--shell-red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-link:hover { color: var(--shell-text); }
+.nav-link:hover::after { transform: scaleX(1); }
+.nav-link.active { color: var(--shell-white); font-weight: 600; }
+.nav-link.active::after { transform: scaleX(1); }
+
+.nav-toggle { display: none; flex-direction: column; gap: 5px; padding: 8px; }
+.nav-toggle span { width: 22px; height: 2px; background: var(--shell-text); transition: transform 0.2s ease, opacity 0.2s ease; }
+
+/* One strip style under the header on every page */
+.header-strip,
+.start-finish-strip {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--shell-red-dim) 15%, var(--shell-red) 50%, var(--shell-red-dim) 85%, transparent);
+  opacity: 0.7;
+}
+
+/* ---- Footer ---- */
+.site-footer {
+  position: relative;
+  z-index: 5;
+  border-top: 1px solid var(--shell-line);
+  padding: 22px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--shell-text-3);
+}
+.footer-sep { color: var(--shell-line); }
+
+/* ---- Selection + focus ---- */
+::selection { background: var(--shell-red); color: #fff; }
+:focus-visible { outline: 2px solid var(--shell-red-hot); outline-offset: 2px; }
+
+/* ---- Mobile navigation ---- */
+@media (max-width: 760px) {
+  .topbar { padding: 0 20px; }
+  .page-id { display: none; }
+  .nav-toggle { display: flex; }
+  .topbar-right {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px 20px 20px;
+    background: #12161b;
+    border-bottom: 1px solid var(--shell-line);
+    transform: translateY(-140%);
+    transition: transform 0.25s ease;
+  }
+  .topbar-right.open { transform: translateY(0); }
+  .site-footer { padding: 18px 20px; }
+}

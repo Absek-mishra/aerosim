@@ -32,7 +32,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadFormulaPreset();
   syncControlsFromState();
   initWindDirectionControl();
+  paintAllSliders();
   initResetButton();
+  initLayerChips();
+  initSliderPaint();
   initEquationButtons();
   initEquationModalClose();
   initAssumptionsModal();
@@ -240,13 +243,41 @@ function initWeatherControl() {
    Build sliders for every parameter except wind_direction
    (which uses the circular compass control instead).
 ---------------------------------------------------------- */
-function buildStandardControls() {
-  const container = document.getElementById('standardControls');
-  const template = document.getElementById('sliderTemplate');
-  if (!container || !template) return;
+// Flask's jsonify sorts keys alphabetically, so the order the sliders
+// arrive in is not the order they should appear in. Pin it here.
+const CONTROL_ORDER = [
+  'front_wing_angle', 'rear_wing_angle', 'ride_height',
+  'vehicle_speed', 'wind_speed',
+  'temperature', 'humidity',
+];
+const ATMOSPHERE_PARAMS = new Set(['temperature', 'humidity']);
+const CONTROL_SECTIONS = {
+  front_wing_angle: 'Aero setup',
+  vehicle_speed: 'Running conditions',
+};
 
-  Object.entries(state.parameterMeta).forEach(([id, meta]) => {
-    if (id === 'wind_direction') return; // handled by the compass control
+function buildStandardControls() {
+  const mainContainer = document.getElementById('standardControls');
+  const atmosphereContainer = document.getElementById('atmosphereControls');
+  const template = document.getElementById('sliderTemplate');
+  if (!mainContainer || !template) return;
+
+  // known parameters first, in the pinned order; anything new the backend adds goes last
+  const ids = [
+    ...CONTROL_ORDER.filter((id) => state.parameterMeta[id]),
+    ...Object.keys(state.parameterMeta).filter((id) => id !== 'wind_direction' && !CONTROL_ORDER.includes(id)),
+  ];
+
+  ids.forEach((id) => {
+    const meta = state.parameterMeta[id];
+    const container = (ATMOSPHERE_PARAMS.has(id) && atmosphereContainer) ? atmosphereContainer : mainContainer;
+
+    if (CONTROL_SECTIONS[id]) {
+      const heading = document.createElement('div');
+      heading.className = 'control-section';
+      heading.textContent = CONTROL_SECTIONS[id];
+      container.appendChild(heading);
+    }
 
     const node = template.content.cloneNode(true);
     const group = node.querySelector('.control-group');
@@ -285,6 +316,30 @@ function buildStandardControls() {
   });
 }
 
+
+/* ----------------------------------------------------------
+   Slider fill: the part of the track behind the thumb is coloured,
+   so every slider reads as a gauge at a glance.
+---------------------------------------------------------- */
+function paintSlider(slider) {
+  if (!slider) return;
+  const min = parseFloat(slider.min);
+  const max = parseFloat(slider.max);
+  const pct = max > min ? ((parseFloat(slider.value) - min) / (max - min)) * 100 : 0;
+  slider.style.setProperty('--pct', `${Math.min(100, Math.max(0, pct))}%`);
+}
+
+function paintAllSliders() {
+  document.querySelectorAll('.slider').forEach(paintSlider);
+}
+
+function initSliderPaint() {
+  document.addEventListener('input', (e) => {
+    if (e.target.matches && e.target.matches('.slider')) paintSlider(e.target);
+  });
+  paintAllSliders();
+}
+
 function syncControlsFromState() {
 
   Object.entries(state.params).forEach(([id, value]) => {
@@ -321,6 +376,7 @@ function syncControlsFromState() {
     weatherSelect.value = state.params.weather;
   }
 
+  paintAllSliders();
 }
 
 /* ----------------------------------------------------------
@@ -357,6 +413,7 @@ function initWindDirectionControl() {
     handle.setAttribute('cy', y.toFixed(1));
 
     slider.value = clamped;
+    paintSlider(slider);
     valueLabel.textContent = Math.round(clamped);
 
     if (notify) handleParamChange('wind_direction', clamped);
@@ -435,8 +492,26 @@ Object.assign(state.params, defaults);
     const weatherSelect = document.getElementById('weatherSelect');
     if (weatherSelect) weatherSelect.value = 'dry';
 
+    paintAllSliders();
+    beginChangeBurst();
     await runSimulation(null);
   });
+}
+
+/* ----------------------------------------------------------
+   Change bursts. While a slider is being dragged, every tick used
+   to be compared with the previous tick, so a drag from 5 km/h up to
+   200 km/h showed absurd figures like "60388%". Now the percentage
+   change is measured against the outputs from the moment the burst
+   started (a burst ends after a short pause with no input).
+---------------------------------------------------------- */
+let burstBaseline = null;
+let burstTimer = null;
+
+function beginChangeBurst() {
+  if (!burstBaseline && state.latestOutputs) burstBaseline = { ...state.latestOutputs };
+  clearTimeout(burstTimer);
+  burstTimer = setTimeout(() => { burstBaseline = null; }, 900);
 }
 
 /* ----------------------------------------------------------
@@ -445,6 +520,7 @@ Object.assign(state.params, defaults);
    flood the network.
 ---------------------------------------------------------- */
 function handleParamChange(paramId, value) {
+  beginChangeBurst();
   state.previousParams = { ...state.params };
   state.params[paramId] = value;
 
@@ -488,34 +564,38 @@ async function runSimulation(changedParam) {
    Output panel rendering, with a brief flash-of-color to make
    changes noticeable on every update.
 ---------------------------------------------------------- */
-function renderOutputs(outputs) {
-  const map = {
-    outDownforce: outputs.downforce_n,
-    outDrag: outputs.drag_n,
-    outLift: outputs.lift_n,
-    outTopSpeed: outputs.top_speed_kmh,
-    outCornering: outputs.cornering_g,
-    outEfficiency: outputs.efficiency,
-  };
+const OUTPUT_FIELDS = [
+  { el: 'outDownforce', key: 'downforce_n', spark: 'sparkDownforce', color: '#ffcf3a' },
+  { el: 'outDrag', key: 'drag_n', spark: 'sparkDrag', color: '#5ec8f5' },
+  { el: 'outLift', key: 'lift_n', spark: 'sparkLift', color: '#b79bff' },
+  { el: 'outTopSpeed', key: 'top_speed_kmh', spark: 'sparkTopSpeed', color: '#ff4d3d' },
+  { el: 'outCornering', key: 'cornering_g', spark: 'sparkCornering', color: '#3ddc84' },
+  { el: 'outEfficiency', key: 'efficiency', spark: 'sparkEfficiency', color: '#e8ecef' },
+];
 
-  Object.entries(map).forEach(([elId, value]) => {
+const outputHistory = {};
+const countTokens = {};
+
+function renderOutputs(outputs) {
+  OUTPUT_FIELDS.forEach(({ el: elId, key, spark, color }) => {
+    const value = outputs[key];
     const el = document.getElementById(elId);
     if (!el) return;
-    const previous = parseFloat(el.dataset.rawValue || 'NaN');
-    el.textContent = formatNumber(value);
+
+    const shown = parseFloat(el.dataset.rawValue || 'NaN');
+    const baseline = burstBaseline ? burstBaseline[key] : NaN;
+    const delta = computeOutputDelta(value, baseline === undefined ? NaN : baseline);
+
     el.dataset.rawValue = String(value);
+    animateNumber(el, Number.isNaN(shown) ? value : shown, value);
 
     el.classList.remove('flash-up', 'flash-down');
-
-    const deltaEl = document.getElementById(`${elId}Delta`);
-    const delta = computeOutputDelta(value, previous);
-
     if (delta.show) {
       el.classList.add(delta.isUp ? 'flash-up' : 'flash-down');
       setTimeout(() => el.classList.remove('flash-up', 'flash-down'), 600);
     }
 
-    if (!Number.isNaN(previous) && value !== previous) {
+    if (!Number.isNaN(shown) && value !== shown) {
       const card = el.closest('.output-card');
       if (card) {
         card.classList.remove('changed');
@@ -524,15 +604,24 @@ function renderOutputs(outputs) {
       }
     }
 
+    const deltaEl = document.getElementById(`${elId}Delta`);
     if (deltaEl) {
       if (delta.show) {
         deltaEl.textContent = delta.text;
         deltaEl.className = `output-delta ${delta.isUp ? 'up' : 'down'}`;
         deltaEl.hidden = false;
+      } else if (!burstBaseline) {
+        // keep the last visible change until the next adjustment; only hide on first render
       } else {
         deltaEl.hidden = true;
       }
     }
+
+    // sparkline of the last values this session
+    const history = outputHistory[key] || (outputHistory[key] = []);
+    if (history.length === 0 || history[history.length - 1] !== value) history.push(value);
+    if (history.length > 40) history.shift();
+    drawSparkline(spark, history, color);
   });
 
   const relEl = document.getElementById('relativeAirflowValue');
@@ -540,6 +629,50 @@ function renderOutputs(outputs) {
 
   const densityEl = document.getElementById('airDensityValue');
   if (densityEl) densityEl.textContent = outputs.air_density_kg_m3.toFixed(3);
+}
+
+function animateNumber(el, from, to) {
+  const id = el.id;
+  const token = (countTokens[id] = (countTokens[id] || 0) + 1);
+  if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = formatNumber(to);
+    return;
+  }
+  const start = performance.now();
+  const duration = 320;
+  const decimals = Number.isInteger(to) ? 0 : 2;
+  const step = (now) => {
+    if (countTokens[id] !== token) return;
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = from + (to - from) * eased;
+    el.textContent = t >= 1
+      ? formatNumber(to)
+      : Number(v).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: 2 });
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function drawSparkline(svgId, values, color) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  if (values.length < 2) { svg.innerHTML = ''; return; }
+  const w = 120, h = 28, pad = 3;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return [x, y];
+  });
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  svg.innerHTML = `
+    <path d="${line} L${w} ${h} L0 ${h} Z" fill="${color}" opacity="0.12"></path>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="${color}"></circle>`;
 }
 
 /* ----------------------------------------------------------
@@ -558,10 +691,11 @@ function computeOutputDelta(value, previous) {
   if (Math.abs(pct) < 0.05) return { show: false };
 
   const isUp = value > previous;
+  const magnitude = Math.abs(pct) >= 1000 ? '>999%' : `${Math.abs(pct).toFixed(1)}%`;
   return {
     show: true,
     isUp,
-    text: `${isUp ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}%`,
+    text: `${isUp ? '▲' : '▼'} ${magnitude}`,
   };
 }
 
@@ -695,6 +829,7 @@ function loadSetupIntoControls(id) {
   if (!state.params.weather) state.params.weather = 'dry'; // setups saved before Weather existed
 
   syncControlsFromState();
+  beginChangeBurst();
   runSimulation(null);
 }
 
@@ -1001,6 +1136,7 @@ function initEquationModalClose() {
 function initCharts() {
   const commonOptions = (xLabel, yLabel) => ({
     responsive: true,
+    aspectRatio: 2.1,
     animation: { duration: 250 },
     interaction: { mode: 'nearest', intersect: false },
     plugins: {
@@ -1103,290 +1239,25 @@ function updateChart(chart, points, targetX) {
 }
 
 /* ----------------------------------------------------------
-   Airflow visualization (canvas)
-   A detailed F1 car side-profile with:
-     - animated streamlines that deflect around the wings/floor
-     - a tyre contact patch under each wheel that darkens as
-       downforce increases (more load pressing the tyre down)
-     - a suspension "strut" at each wheel that visibly compresses
-       as downforce increases
-   Colors now match the racing-red brand identity. Airflow
-   streamlines are kept in a cool blue for physical clarity —
-   distinguishing "the air" from "the red car" — the same way
-   real aero visualizations use color to separate flow from
-   the object, regardless of the car's actual paint scheme.
+   Airflow stage -- drawn by airflow.js (AeroViz). This file only
+   hands it the live parameters and the latest outputs from Flask.
 ---------------------------------------------------------- */
-let particles = [];
-let canvasEl, ctx2d;
-
-// Smoothed (eased) load value used to animate the suspension/contact
-// patch gently rather than snapping instantly on every backend update.
-let displayLoadNormalized = 0;
-
-// Rough ceiling used only to normalize downforce into a 0-1 "load" value
-// for the visualization — not a physical limit, just a display scale.
-const VISUAL_MAX_DOWNFORCE_N = 16000;
-
 function startAirflowAnimation() {
-  canvasEl = document.getElementById('airflowCanvas');
-  if (!canvasEl) return;
-  ctx2d = canvasEl.getContext('2d');
-
-  resizeCanvasForDPR();
-  window.addEventListener('resize', resizeCanvasForDPR);
-
-  seedParticles();
-  requestAnimationFrame(animationLoop);
+  const canvasEl = document.getElementById('airflowCanvas');
+  if (!canvasEl || !window.AeroViz) return;
+  window.AeroViz.init(canvasEl, () => ({
+    params: state.params,
+    outputs: state.latestOutputs,
+  }));
 }
 
-function resizeCanvasForDPR() {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvasEl.getBoundingClientRect();
-  canvasEl.width = 760 * dpr;
-  canvasEl.height = 420 * dpr;
-  ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function seedParticles() {
-  particles = [];
-  const laneCount = 14;
-  for (let i = 0; i < laneCount; i++) {
-    particles.push(makeParticle(i, laneCount));
-  }
-}
-
-function makeParticle(index, laneCount) {
-  const laneY = 60 + (index / (laneCount - 1)) * 300;
-  return {
-    x: Math.random() * -760,
-    baseY: laneY,
-    y: laneY,
-    speedFactor: 0.6 + Math.random() * 0.5,
-    length: 26 + Math.random() * 18,
-  };
-}
-
-function animationLoop() {
-  drawFrame();
-  requestAnimationFrame(animationLoop);
-}
-
-function drawFrame() {
-  if (!ctx2d) return;
-  const W = 760, H = 420;
-
-  ctx2d.clearRect(0, 0, W, H);
-
-  const p = state.params;
-  const frontWing = p.front_wing_angle ?? 18;
-  const rearWing = p.rear_wing_angle ?? 22;
-  const rideHeight = p.ride_height ?? 35;
-  const speedKmh = (state.latestOutputs && state.latestOutputs.relative_airflow_kmh) || 200;
-  const downforceN = (state.latestOutputs && state.latestOutputs.downforce_n) || 0;
-
-  const speedNorm = Math.min(Math.max(speedKmh / 300, 0.12), 1.4);
-  const groundGapPx = mapRange(rideHeight, 15, 75, 6, 26);
-  const carY = 210; // vertical center of the car on the canvas
-  const carLeft = 220, carRight = 560;
-
-  // Ease the displayed load toward the real target each frame, so the
-  // suspension/contact patch animate smoothly instead of jumping.
-  const targetLoadNormalized = Math.min(Math.max(downforceN / VISUAL_MAX_DOWNFORCE_N, 0), 1);
-  displayLoadNormalized += (targetLoadNormalized - displayLoadNormalized) * 0.08;
-
-  drawTrack(W, H, carY, groundGapPx);
-  drawCar(carLeft, carRight, carY, groundGapPx, frontWing, rearWing, displayLoadNormalized);
-  drawParticles(W, H, carLeft, carRight, carY, groundGapPx, frontWing, rearWing, speedNorm);
-}
-
-function mapRange(value, inMin, inMax, outMin, outMax) {
-  const t = (value - inMin) / (inMax - inMin);
-  return outMin + Math.min(Math.max(t, 0), 1) * (outMax - outMin);
-}
-
-function drawTrack(W, H, carY, groundGapPx) {
-  const groundY = carY + 34 + groundGapPx;
-  ctx2d.strokeStyle = '#262b31';
-  ctx2d.lineWidth = 2;
-  ctx2d.beginPath();
-  ctx2d.moveTo(0, groundY);
-  ctx2d.lineTo(W, groundY);
-  ctx2d.stroke();
-
-  ctx2d.strokeStyle = 'rgba(225, 6, 0, 0.12)';
-  ctx2d.setLineDash([10, 10]);
-  ctx2d.beginPath();
-  ctx2d.moveTo(0, groundY + 1);
-  ctx2d.lineTo(W, groundY + 1);
-  ctx2d.stroke();
-  ctx2d.setLineDash([]);
-}
-
-function drawCar(left, right, carY, groundGapPx, frontWingDeg, rearWingDeg, loadNormalized) {
-  const groundY = carY + 34 + groundGapPx;
-  const bodyTop = carY - 18;
-  const bodyBottom = carY + 14;
-
-  ctx2d.save();
-  ctx2d.fillStyle = '#1b1f24';
-  ctx2d.strokeStyle = '#e10600';
-  ctx2d.lineWidth = 1.5;
-
-  // Main body silhouette (side profile: nose, cockpit hump, sidepod line)
-  ctx2d.beginPath();
-  ctx2d.moveTo(left, bodyBottom);
-  ctx2d.lineTo(left - 26, bodyBottom - 6);          // nose tip
-  ctx2d.lineTo(left + 10, bodyTop + 4);
-  ctx2d.quadraticCurveTo(left + 60, bodyTop - 22, left + 130, bodyTop - 24); // cockpit hump
-  ctx2d.quadraticCurveTo(right - 90, bodyTop - 20, right - 40, bodyTop + 2);
-  ctx2d.lineTo(right + 6, bodyBottom - 10);
-  ctx2d.lineTo(right - 10, bodyBottom);
-  ctx2d.closePath();
-  ctx2d.fill();
-  ctx2d.stroke();
-
-  // Sidepod intake line (small detail, purely visual)
-  ctx2d.beginPath();
-  ctx2d.moveTo(left + 150, bodyTop - 8);
-  ctx2d.lineTo(left + 175, bodyTop + 6);
-  ctx2d.strokeStyle = 'rgba(225, 6, 0, 0.5)';
-  ctx2d.lineWidth = 1;
-  ctx2d.stroke();
-
-  // Front wing — tilts visually with front wing angle
-  const frontWingTilt = mapRange(frontWingDeg, 0, 40, 0, 14);
-  ctx2d.save();
-  ctx2d.strokeStyle = '#e10600';
-  ctx2d.lineWidth = 3;
-  ctx2d.beginPath();
-  ctx2d.moveTo(left - 30, bodyBottom + 2);
-  ctx2d.lineTo(left - 2, bodyBottom + 2 - frontWingTilt * 0.3);
-  ctx2d.stroke();
-  ctx2d.restore();
-
-  // Rear wing — height/tilt visually reflects rear wing angle
-  const rearWingHeight = mapRange(rearWingDeg, 0, 40, 14, 46);
-  ctx2d.save();
-  ctx2d.strokeStyle = '#e10600';
-  ctx2d.lineWidth = 3;
-  ctx2d.beginPath();
-  ctx2d.moveTo(right + 4, bodyTop + 6);
-  ctx2d.lineTo(right + 4, bodyTop + 6 - rearWingHeight);
-  ctx2d.stroke();
-  ctx2d.beginPath();
-  ctx2d.moveTo(right - 8, bodyTop + 6 - rearWingHeight);
-  ctx2d.lineTo(right + 16, bodyTop + 6 - rearWingHeight);
-  ctx2d.stroke();
-  ctx2d.restore();
-
-  // Wheel + suspension strut + contact patch, one pair for front/rear.
-  const wheelXs = [left + 6, right - 24];
-  const baseStrutLength = 16;
-  // Suspension visually compresses up to ~55% at maximum simulated load.
-  const strutLength = baseStrutLength * (1 - loadNormalized * 0.55);
-  const wheelCenterY = groundY - 4 - strutLength;
-
-  wheelXs.forEach((wx) => {
-    // Strut (suspension) line from the body down to the wheel center.
-    ctx2d.strokeStyle = loadNormalized > 0.05 ? '#c9ced4' : '#4d545c';
-    ctx2d.lineWidth = 2;
-    ctx2d.beginPath();
-    ctx2d.moveTo(wx, bodyBottom);
-    ctx2d.lineTo(wx, wheelCenterY);
-    ctx2d.stroke();
-
-    // Wheel
-    ctx2d.fillStyle = '#0a0c0e';
-    ctx2d.strokeStyle = '#4d545c';
-    ctx2d.lineWidth = 1.5;
-    ctx2d.beginPath();
-    ctx2d.arc(wx, wheelCenterY, 16, 0, Math.PI * 2);
-    ctx2d.fill();
-    ctx2d.stroke();
-
-    // Contact patch: widens and darkens toward racing-red as load increases,
-    // representing more of the tyre being pressed into the track surface.
-    const patchWidth = mapRange(loadNormalized, 0, 1, 14, 30);
-    const patchAlpha = mapRange(loadNormalized, 0, 1, 0.15, 0.9);
-    ctx2d.fillStyle = `rgba(225, 6, 0, ${patchAlpha.toFixed(2)})`;
-    ctx2d.beginPath();
-    ctx2d.ellipse(wx, groundY - 1, patchWidth / 2, 3, 0, 0, Math.PI * 2);
-    ctx2d.fill();
-  });
-
-  // Floor / ground-effect gap indicator
-  ctx2d.strokeStyle = 'rgba(225, 6, 0, 0.4)';
-  ctx2d.lineWidth = 1;
-  ctx2d.setLineDash([3, 4]);
-  ctx2d.beginPath();
-  ctx2d.moveTo(left, bodyBottom);
-  ctx2d.lineTo(right, bodyBottom);
-  ctx2d.stroke();
-  ctx2d.setLineDash([]);
-
-  ctx2d.restore();
-}
-
-function drawParticles(W, H, carLeft, carRight, carY, groundGapPx, frontWingDeg, rearWingDeg, speedNorm) {
-  const bodyTop = carY - 40;
-  const bodyBottom = carY + 20 + groundGapPx;
-  const wingInfluence = mapRange(frontWingDeg + rearWingDeg, 0, 80, 0.15, 0.9);
-
-  ctx2d.lineCap = 'round';
-
-  particles.forEach((particle) => {
-    particle.x += (2.2 + speedNorm * 4.2) * particle.speedFactor;
-    if (particle.x > W + 40) {
-      Object.assign(particle, makeParticle(0, 1));
-      particle.x = -40;
-      particle.baseY = 60 + Math.random() * 300;
-      particle.y = particle.baseY;
-    }
-
-    // Deflect particles that pass near the top of the car (over the
-    // wings/body) upward-then-down, and slightly accelerate/compress
-    // particles passing underneath (ground-effect floor).
-    let y = particle.baseY;
-    const overCar = particle.x > carLeft - 40 && particle.x < carRight + 60;
-
-    if (overCar) {
-      const isUpperLane = particle.baseY < carY;
-      const isLowerLane = particle.baseY > bodyBottom - 10 && particle.baseY < bodyBottom + 30;
-
-      if (isUpperLane) {
-        const proximity = 1 - Math.min(Math.abs(particle.baseY - bodyTop) / 60, 1);
-        y = particle.baseY - proximity * wingInfluence * 18;
-      } else if (isLowerLane) {
-        // Ground-effect: narrower gap -> tighter, faster-looking lane
-        const squeeze = mapRange(groundGapPx, 6, 26, 10, 2);
-        y = bodyBottom + (particle.baseY - bodyBottom) * (squeeze / 14);
-      }
-    }
-
-    particle.y = y;
-
-    // Airflow kept in a cool blue, deliberately distinct from the car's
-    // racing-red, so "the air" and "the car" read as two different things.
-    const alpha = overCar ? 0.85 : 0.35;
-    const grad = ctx2d.createLinearGradient(particle.x - particle.length, particle.y, particle.x, particle.y);
-    grad.addColorStop(0, 'rgba(94, 200, 245, 0)');
-    grad.addColorStop(1, `rgba(94, 200, 245, ${alpha})`);
-
-    ctx2d.strokeStyle = grad;
-    ctx2d.lineWidth = 1.6;
-    ctx2d.beginPath();
-    ctx2d.moveTo(particle.x - particle.length, particle.y);
-    ctx2d.lineTo(particle.x, particle.y);
-    ctx2d.stroke();
-
-    // Arrowhead
-    ctx2d.fillStyle = `rgba(94, 200, 245, ${alpha})`;
-    ctx2d.beginPath();
-    ctx2d.moveTo(particle.x, particle.y);
-    ctx2d.lineTo(particle.x - 6, particle.y - 3);
-    ctx2d.lineTo(particle.x - 6, particle.y + 3);
-    ctx2d.closePath();
-    ctx2d.fill();
+function initLayerChips() {
+  document.querySelectorAll('.layer-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const on = chip.getAttribute('aria-pressed') !== 'true';
+      chip.setAttribute('aria-pressed', String(on));
+      if (window.AeroViz) window.AeroViz.setLayer(chip.dataset.layer, on);
+    });
   });
 }
 

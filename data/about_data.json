@@ -67,11 +67,11 @@
 
   "developer": {
     "name": "Abhishek",
-    "educational_background": "A Class 12 science graduate currently applying to undergraduate Computer Science programs, with a particular interest in building practical, industry-relevant skills as a full-stack developer.",
+    "educational_background": "A Class 12 science graduate currently applying to undergraduate Computer Engineering programs, with a particular interest in building practical, industry-relevant skills as a full-stack developer.",
     "passion_for_f1": "A long-time Formula One fan drawn to the sport's engineering side as much as the racing this project grew directly out of wanting to actually understand the aerodynamics being discussed on race broadcasts.",
     "interest_in_cs": "Focused on full-stack web development, with a preferred stack spanning React/Next.js on the frontend and Node.js/Express or Python/Flask on the backend.",
     "interest_in_aero": "Fascinated by how small geometric changes (a wing angle, a ride height) cascade into large, measurable performance differences — the exact idea this simulator is built to make visible.",
-    "future_goals": "Studying Computer Science at the undergraduate level, continuing to build full-stack and applied-engineering projects, and eventually working at the intersection of software and motorsport or automotive engineering."
+    "future_goals": "Studying Computer Engineering at the undergraduate level, continuing to build full-stack and applied-engineering projects, and eventually working at the intersection of software and motorsport or automotive engineering."
   },
 
   "contact": {

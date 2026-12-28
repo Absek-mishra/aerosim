@@ -700,6 +700,9 @@ function computeOutputDelta(value, previous) {
 }
 
 function formatNumber(value) {
+  // Weather is text, not a number, so show it as a word instead of "NaN".
+  if (value === 'dry') return 'Dry';
+  if (value === 'wet') return 'Wet';
   if (value === null || value === undefined || Number.isNaN(value)) return '–';
   return Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
